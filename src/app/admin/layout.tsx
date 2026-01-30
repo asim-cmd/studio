@@ -80,17 +80,28 @@ export default function AdminLayout({
         <div className="flex h-screen items-center justify-center p-4 bg-background">
             <Alert variant="destructive" className="max-w-2xl">
               <Terminal className="h-4 w-4" />
-              <AlertTitle>Permission Denied</AlertTitle>
+              <AlertTitle>Permission Denied: Cannot Verify Admin Role</AlertTitle>
               <AlertDescription>
-                <div className="space-y-2">
-                    <p>We could not verify your admin status due to a database permission error. This usually means the required admin role document is missing or misconfigured in Firestore.</p>
-                    <p>Please very carefully check the following:</p>
-                    <ol className="list-decimal list-inside space-y-1 text-sm pl-4">
-                        <li>You have registered an account and are currently logged in.</li>
-                        <li>In your Firestore database, you have a collection named exactly <strong>roles_admin</strong> (all lowercase).</li>
-                        <li>Inside `roles_admin`, there is a document whose ID is <strong>exactly your User UID</strong> from the Firebase Authentication page. The content of the document does not matter.</li>
-                    </ol>
-                    <p className="pt-2">If you have confirmed all of the above and still see this error, there may be an issue with your project's security rules.</p>
+                <div className="space-y-4">
+                    <p>The application could not verify your admin status because of a database permission error. This almost always means there is a mismatch between your currently logged-in user and the admin role document in your Firestore database.</p>
+                    
+                    {user && (
+                      <div>
+                        <p className="font-medium">Your current User UID is:</p>
+                        <p className="font-mono bg-muted p-2 rounded-md text-sm break-all">{user.uid}</p>
+                        <p className="text-xs mt-1 text-muted-foreground">This is your unique identifier in Firebase Authentication.</p>
+                      </div>
+                    )}
+
+                    <div>
+                      <p className="font-medium">Please very carefully check the following in your Firebase project:</p>
+                      <ol className="list-decimal list-inside space-y-2 text-sm pl-4 mt-2">
+                          <li>You are logged into the application with the correct account.</li>
+                          <li>In your Firestore database, you have a collection named <strong className="font-semibold">exactly `roles_admin`</strong> (all lowercase).</li>
+                          <li>Inside the `roles_admin` collection, there must be a document whose ID <strong className="font-semibold">exactly matches your User UID</strong> shown above. The contents of this document do not matter, only its ID.</li>
+                      </ol>
+                    </div>
+                    <p className="pt-2">If you have confirmed all of the above and still see this error, there may be an issue with your project's security rules preventing you from reading your own role document.</p>
                 </div>
               </AlertDescription>
             </Alert>
