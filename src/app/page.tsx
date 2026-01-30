@@ -1,3 +1,5 @@
+"use client";
+
 import Image from "next/image";
 import Link from "next/link";
 import { Button } from "@/components/ui/button";
@@ -10,26 +12,43 @@ import {
   CarouselPrevious,
 } from "@/components/ui/carousel";
 import { ProductCard } from "@/components/product-card";
-import { categories, products } from "@/lib/data";
 import { PlaceHolderImages } from "@/lib/placeholder-images";
+import { useCollection, useDoc, useFirestore, useMemoFirebase } from "@/firebase";
+import { collection, doc, limit, orderBy, query } from "firebase/firestore";
+import type { Product, Category, Banner } from "@/lib/types";
+import { Skeleton } from "@/components/ui/skeleton";
 
 export default function Home() {
-  const newArrivals = [...products].sort((a, b) => Number(b.id) - Number(a.id)).slice(0, 8);
-  const bestSellers = [...products].sort((a, b) => (b.sold || 0) - (a.sold || 0)).slice(0, 8);
-  const heroImage = PlaceHolderImages.find(p => p.id === 'hero');
+  const firestore = useFirestore();
+
+  const heroBannerRef = useMemoFirebase(() => firestore ? doc(firestore, 'banners', 'homepage-hero') : null, [firestore]);
+  const {data: heroBanner, isLoading: isLoadingBanner} = useDoc<Banner>(heroBannerRef);
+
+  const categoriesQuery = useMemoFirebase(() => firestore ? query(collection(firestore, "categories"), limit(4)) : null, [firestore]);
+  const { data: categories, isLoading: isLoadingCategories } = useCollection<Category>(categoriesQuery);
+
+  const newArrivalsQuery = useMemoFirebase(() => firestore ? query(collection(firestore, "products"), orderBy("createdAt", "desc"), limit(8)) : null, [firestore]);
+  const { data: newArrivals, isLoading: isLoadingNewArrivals } = useCollection<Product>(newArrivalsQuery);
+  
+  const bestSellersQuery = useMemoFirebase(() => firestore ? query(collection(firestore, "products"), orderBy("sold", "desc"), limit(4)) : null, [firestore]);
+  const { data: bestSellers, isLoading: isLoadingBestSellers } = useCollection<Product>(bestSellersQuery);
+  
+  const heroImage = heroBanner || PlaceHolderImages.find(p => p.id === 'hero');
+  const isLoading = isLoadingBanner || isLoadingCategories || isLoadingNewArrivals || isLoadingBestSellers;
 
   return (
     <div className="space-y-12 md:space-y-16 lg:space-y-20">
       {/* Hero Section */}
       <section className="relative h-[60vh] md:h-[80vh] w-full">
-        {heroImage && (
+        {isLoadingBanner && <Skeleton className="h-full w-full" />}
+        {!isLoadingBanner && heroImage && (
             <Image
               src={heroImage.imageUrl}
-              alt={heroImage.description}
+              alt={heroImage.altText || "Hero background"}
               fill
               className="object-cover"
               priority
-              data-ai-hint={heroImage.imageHint}
+              data-ai-hint={PlaceHolderImages.find(p => p.id === 'hero')?.imageHint}
             />
         )}
         <div className="absolute inset-0 bg-black/40" />
@@ -41,7 +60,7 @@ export default function Home() {
             Discover our exclusive collection of handcrafted jewelry, designed to make every moment shine.
           </p>
           <Button asChild size="lg" className="mt-8 font-bold">
-            <Link href="/shop">Shop Collection</Link>
+            <Link href={heroBanner?.linkUrl || "/shop"}>Shop Collection</Link>
           </Button>
         </div>
       </section>
@@ -53,7 +72,8 @@ export default function Home() {
           <p className="text-muted-foreground mt-2">Find your next treasure in our curated collections.</p>
         </div>
         <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6">
-          {categories.slice(0, 4).map((category) => {
+          {isLoadingCategories && Array.from({length: 4}).map((_, i) => <Skeleton key={i} className="aspect-square w-full" />)}
+          {categories?.map((category) => {
             const categoryImage = PlaceHolderImages.find(p => p.id === category.imageId);
             return (
               <Link href={`/shop?category=${category.slug}`} key={category.id}>
@@ -96,7 +116,8 @@ export default function Home() {
           className="w-full"
         >
           <CarouselContent>
-            {newArrivals.map((product) => (
+            {isLoadingNewArrivals && Array.from({length: 4}).map((_, i) => <CarouselItem key={i} className="sm:basis-1/2 md:basis-1/3 lg:basis-1/4"><div className="p-1"><Skeleton className="aspect-[3/4] w-full" /></div></CarouselItem>)}
+            {newArrivals?.map((product) => (
               <CarouselItem key={product.id} className="sm:basis-1/2 md:basis-1/3 lg:basis-1/4">
                 <div className="p-1">
                   <ProductCard product={product} />
@@ -116,7 +137,8 @@ export default function Home() {
           <p className="text-muted-foreground mt-2">Loved by many, chosen for you.</p>
         </div>
         <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-6">
-          {bestSellers.map((product) => (
+          {isLoadingBestSellers && Array.from({length: 4}).map((_, i) => <Skeleton key={i} className="aspect-[3/4] w-full" />)}
+          {bestSellers?.map((product) => (
             <ProductCard key={product.id} product={product} />
           ))}
         </div>

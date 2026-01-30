@@ -3,10 +3,10 @@
 import { useState } from "react";
 import { useRouter } from "next/navigation";
 import { z } from "zod";
-import { collection } from "firebase/firestore";
+import { collection, serverTimestamp } from "firebase/firestore";
 import { useFirestore, addDocumentNonBlocking } from "@/firebase";
 import { useToast } from "@/hooks/use-toast";
-import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
+import { Card, CardContent } from "@/components/ui/card";
 import { ProductForm } from "@/components/admin/product-form";
 
 const formSchema = z.object({
@@ -15,7 +15,7 @@ const formSchema = z.object({
   description: z.string().min(10),
   price: z.number().min(0),
   stock: z.number().int().min(0),
-  categoryId: z.number().int(),
+  categoryId: z.string().min(1),
 });
 
 export default function NewProductPage() {
@@ -30,11 +30,11 @@ export default function NewProductPage() {
     
     try {
       const productsCollection = collection(firestore, "products");
-      // This is non-blocking
       addDocumentNonBlocking(productsCollection, {
         ...values,
         imageIds: ['product-1'], // Mock image
         sold: 0,
+        createdAt: serverTimestamp(),
       });
 
       toast({

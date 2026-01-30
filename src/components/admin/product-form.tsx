@@ -22,8 +22,10 @@ import {
   SelectTrigger,
   SelectValue,
 } from "@/components/ui/select";
-import { categories } from "@/lib/data";
-import type { Product } from "@/lib/types";
+import type { Product, Category } from "@/lib/types";
+import { useCollection, useFirestore, useMemoFirebase } from "@/firebase";
+import { collection } from "firebase/firestore";
+import { Skeleton } from "../ui/skeleton";
 
 const formSchema = z.object({
   name: z.string().min(2, "Name must be at least 2 characters."),
@@ -31,7 +33,7 @@ const formSchema = z.object({
   description: z.string().min(10, "Description must be at least 10 characters."),
   price: z.coerce.number().min(0, "Price must be a positive number."),
   stock: z.coerce.number().int().min(0, "Stock must be a positive integer."),
-  categoryId: z.coerce.number().int(),
+  categoryId: z.string().min(1, "Please select a category."),
 });
 
 type ProductFormProps = {
@@ -41,6 +43,13 @@ type ProductFormProps = {
 };
 
 export function ProductForm({ product, onSubmit, isSubmitting }: ProductFormProps) {
+  const firestore = useFirestore();
+  const categoriesQuery = useMemoFirebase(() => {
+    if (!firestore) return null;
+    return collection(firestore, "categories");
+  }, [firestore]);
+  const { data: categories, isLoading: isLoadingCategories } = useCollection<Category>(categoriesQuery);
+
   const form = useForm<z.infer<typeof formSchema>>({
     resolver: zodResolver(formSchema),
     defaultValues: product
@@ -58,9 +67,20 @@ export function ProductForm({ product, onSubmit, isSubmitting }: ProductFormProp
           description: "",
           price: 0,
           stock: 0,
-          categoryId: categories[0]?.id,
+          categoryId: "",
         },
   });
+
+  // Reset category if the fetched categories don't include the current one
+  React.useEffect(() => {
+    if (categories && product?.categoryId && !categories.find(c => c.id === product.categoryId)) {
+      form.setValue('categoryId', '');
+    }
+    if(categories && !product) {
+       form.setValue('categoryId', categories[0]?.id || "");
+    }
+  }, [categories, product, form]);
+
 
   return (
     <Form {...form}>
@@ -141,25 +161,27 @@ export function ProductForm({ product, onSubmit, isSubmitting }: ProductFormProp
           render={({ field }) => (
             <FormItem>
               <FormLabel>Category</FormLabel>
-               <Select onValueChange={field.onChange} defaultValue={String(field.value)}>
-                <FormControl>
-                  <SelectTrigger>
-                    <SelectValue placeholder="Select a category" />
-                  </SelectTrigger>
-                </FormControl>
-                <SelectContent>
-                  {categories.map(category => (
-                    <SelectItem key={category.id} value={String(category.id)}>
-                      {category.name}
-                    </SelectItem>
-                  ))}
-                </SelectContent>
-              </Select>
+                {isLoadingCategories ? <Skeleton className="h-10 w-full" /> : (
+                  <Select onValueChange={field.onChange} value={field.value}>
+                    <FormControl>
+                      <SelectTrigger>
+                        <SelectValue placeholder="Select a category" />
+                      </SelectTrigger>
+                    </FormControl>
+                    <SelectContent>
+                      {categories?.map(category => (
+                        <SelectItem key={category.id} value={category.id}>
+                          {category.name}
+                        </SelectItem>
+                      ))}
+                    </SelectContent>
+                  </Select>
+                )}
               <FormMessage />
             </FormItem>
           )}
         />
-        <Button type="submit" disabled={isSubmitting}>
+        <Button type="submit" disabled={isSubmitting || isLoadingCategories}>
           {isSubmitting ? "Saving..." : "Save Product"}
         </Button>
       </form>

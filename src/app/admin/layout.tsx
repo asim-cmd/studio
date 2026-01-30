@@ -20,12 +20,11 @@ import {
   Gem,
   LayoutDashboard,
   Package,
-  Settings,
   Users,
   Wallet,
-  FileText,
   Image as ImageIcon,
   LogOut,
+  FolderKanban,
 } from "lucide-react";
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
 import { PlaceHolderImages } from "@/lib/placeholder-images";
@@ -35,6 +34,7 @@ import React from "react";
 const adminNavItems = [
   { href: "/admin", label: "Dashboard", icon: LayoutDashboard },
   { href: "/admin/products", label: "Products", icon: Gem },
+  { href: "/admin/categories", label: "Categories", icon: FolderKanban },
   { href: "/admin/orders", label: "Orders", icon: Package },
   { href: "/admin/customers", label: "Customers", icon: Users },
   { href: "/admin/reports", label: "Reports", icon: BarChart },

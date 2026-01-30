@@ -60,6 +60,10 @@
           "type": "string",
           "description": "Name of the jewelry item."
         },
+        "slug": {
+          "type": "string",
+          "description": "URL-friendly identifier for the product."
+        },
         "description": {
           "type": "string",
           "description": "Detailed description of the jewelry item."
@@ -68,10 +72,25 @@
           "type": "number",
           "description": "Price of the jewelry item."
         },
-        "imageUrl": {
+        "stock": {
+          "type": "number",
+          "description": "Number of items in stock."
+        },
+        "imageIds": {
+          "type": "array",
+          "description": "Array of placeholder image IDs.",
+          "items": {
+            "type": "string"
+          }
+        },
+        "sold": {
+          "type": "number",
+          "description": "Number of items sold."
+        },
+        "createdAt": {
           "type": "string",
-          "description": "URL of the image for the jewelry item.",
-          "format": "uri"
+          "format": "date-time",
+          "description": "Timestamp of when the product was created."
         },
         "categoryId": {
           "type": "string",
@@ -81,10 +100,13 @@
       "required": [
         "id",
         "name",
+        "slug",
         "description",
         "price",
-        "imageUrl",
-        "categoryId"
+        "stock",
+        "categoryId",
+        "imageIds",
+        "createdAt"
       ]
     },
     "Category": {
@@ -101,14 +123,20 @@
           "type": "string",
           "description": "Name of the category."
         },
-        "description": {
+        "slug": {
           "type": "string",
-          "description": "Description of the category."
+          "description": "URL-friendly identifier for the category."
+        },
+        "imageId": {
+          "type": "string",
+          "description": "ID of the placeholder image for the category."
         }
       },
       "required": [
         "id",
-        "name"
+        "name",
+        "slug",
+        "imageId"
       ]
     },
     "Order": {
@@ -275,16 +303,6 @@
         "linkUrl": {
           "type": "string",
           "description": "URL the banner links to."
-        },
-        "startDate": {
-          "type": "string",
-          "description": "Date the banner should start displaying.",
-          "format": "date-time"
-        },
-        "endDate": {
-          "type": "string",
-          "description": "Date the banner should stop displaying.",
-          "format": "date-time"
         }
       },
       "required": [

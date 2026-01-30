@@ -25,7 +25,6 @@ export default function AdminBannersPage() {
   const { toast } = useToast();
   const [isSubmitting, setIsSubmitting] = useState(false);
 
-  // Let's use a fixed ID for the homepage hero banner
   const bannerId = "homepage-hero";
   
   const bannerRef = useMemoFirebase(() => {
@@ -38,11 +37,20 @@ export default function AdminBannersPage() {
   // Local state for form fields
   const [altText, setAltText] = useState("");
   const [linkUrl, setLinkUrl] = useState("");
+  const [imageUrl, setImageUrl] = useState("");
 
   useEffect(() => {
     if (banner) {
       setAltText(banner.altText);
       setLinkUrl(banner.linkUrl || "");
+      setImageUrl(banner.imageUrl || "");
+    } else {
+      // Pre-fill with placeholder if no banner document exists
+      const placeholderHeroImage = PlaceHolderImages.find(p => p.id === 'hero');
+      if (placeholderHeroImage) {
+        setImageUrl(placeholderHeroImage.imageUrl);
+        setAltText("Hero Banner Preview");
+      }
     }
   }, [banner]);
 
@@ -53,18 +61,10 @@ export default function AdminBannersPage() {
       const docRef = doc(firestore, 'banners', bannerId);
       
       const dataToSave: Partial<Banner> = {
+          imageUrl,
           altText,
           linkUrl,
       };
-
-      // If the banner doesn't exist yet, we should also save the placeholder image URL
-      // so it becomes permanent in our DB.
-      if (!banner) {
-          const placeholderHeroImage = PlaceHolderImages.find(p => p.id === 'hero');
-          if (placeholderHeroImage) {
-              dataToSave.imageUrl = placeholderHeroImage.imageUrl;
-          }
-      }
 
       setDocumentNonBlocking(docRef, dataToSave, { merge: true });
 
@@ -75,11 +75,9 @@ export default function AdminBannersPage() {
       setIsSubmitting(false);
   };
   
-  // The hero image from placeholder is just for display if the banner doc doesn't exist yet
-  const placeholderHeroImage = PlaceHolderImages.find(p => p.id === 'hero');
-  const displayImage = banner?.imageUrl || placeholderHeroImage?.imageUrl;
-  const displayAlt = banner?.altText || "Hero Banner Preview";
-  const imageHint = placeholderHeroImage?.imageHint;
+  const displayImage = imageUrl;
+  const displayAlt = altText;
+  const imageHint = PlaceHolderImages.find(p => p.id === 'hero')?.imageHint;
 
 
   return (
@@ -108,7 +106,22 @@ export default function AdminBannersPage() {
                   data-ai-hint={imageHint}
                 />
               )}
+               {!isLoading && !displayImage && (
+                <div className="w-full h-full bg-muted flex items-center justify-center">
+                    <p className="text-muted-foreground">No Image URL</p>
+                </div>
+              )}
             </div>
+          </div>
+          <div className="space-y-2">
+              <Label htmlFor="imageUrl">Image URL</Label>
+              <Input 
+                id="imageUrl" 
+                value={imageUrl} 
+                onChange={(e) => setImageUrl(e.target.value)}
+                placeholder="https://images.unsplash.com/..."
+                disabled={isLoading}
+              />
           </div>
            <div className="space-y-2">
               <Label htmlFor="altText">Alt Text</Label>

@@ -9,6 +9,7 @@ import { useToast } from "@/hooks/use-toast";
 import { Card, CardContent } from "@/components/ui/card";
 import { ProductForm } from "@/components/admin/product-form";
 import type { Product } from "@/lib/types";
+import { Skeleton } from "@/components/ui/skeleton";
 
 const formSchema = z.object({
   name: z.string().min(2),
@@ -16,7 +17,7 @@ const formSchema = z.object({
   description: z.string().min(10),
   price: z.number().min(0),
   stock: z.number().int().min(0),
-  categoryId: z.number().int(),
+  categoryId: z.string().min(1),
 });
 
 export default function EditProductPage({ params }: { params: { productId: string } }) {
@@ -57,20 +58,25 @@ export default function EditProductPage({ params }: { params: { productId: strin
     }
   };
 
-  if (isLoading) {
-    return <div>Loading product...</div>;
-  }
-
-  if (!product) {
-    return <div>Product not found.</div>;
-  }
-
   return (
     <div className="flex-1 space-y-4 p-8 pt-6">
       <h2 className="text-3xl font-bold tracking-tight font-headline">Edit Product</h2>
       <Card>
         <CardContent className="pt-6">
-            <ProductForm product={product} onSubmit={onSubmit} isSubmitting={isSubmitting} />
+            {isLoading && (
+              <div className="space-y-4">
+                <Skeleton className="h-10 w-1/2" />
+                <Skeleton className="h-10 w-2/3" />
+                <Skeleton className="h-24 w-full" />
+                <Skeleton className="h-10 w-1/4" />
+              </div>
+            )}
+            {!isLoading && product && (
+                <ProductForm product={product} onSubmit={onSubmit} isSubmitting={isSubmitting} />
+            )}
+            {!isLoading && !product && (
+                <div>Product not found.</div>
+            )}
         </CardContent>
       </Card>
     </div>

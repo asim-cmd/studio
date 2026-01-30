@@ -13,7 +13,6 @@ import {
   TableHeader,
   TableRow,
 } from "@/components/ui/table";
-import { categories } from "@/lib/data";
 import { Badge } from "@/components/ui/badge";
 import { MoreHorizontal, PlusCircle } from "lucide-react";
 import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuLabel, DropdownMenuTrigger } from "@/components/ui/dropdown-menu";
@@ -21,7 +20,7 @@ import Image from "next/image";
 import { PlaceHolderImages } from "@/lib/placeholder-images";
 import { useCollection, useFirestore, useMemoFirebase, deleteDocumentNonBlocking } from "@/firebase";
 import { collection, doc } from "firebase/firestore";
-import type { Product } from "@/lib/types";
+import type { Product, Category } from "@/lib/types";
 import Link from "next/link";
 import { useToast } from "@/hooks/use-toast";
 
@@ -33,8 +32,13 @@ export default function AdminProductsPage() {
     if (!firestore) return null;
     return collection(firestore, "products");
   }, [firestore]);
+  const { data: products, isLoading: isLoadingProducts } = useCollection<Product>(productsQuery);
 
-  const { data: products, isLoading } = useCollection<Product>(productsQuery);
+  const categoriesQuery = useMemoFirebase(() => {
+    if (!firestore) return null;
+    return collection(firestore, "categories");
+  }, [firestore]);
+  const { data: categories, isLoading: isLoadingCategories } = useCollection<Category>(categoriesQuery);
 
   const handleDelete = (productId: string) => {
     if (!firestore) return;
@@ -47,6 +51,8 @@ export default function AdminProductsPage() {
       })
     }
   };
+
+  const isLoading = isLoadingProducts || isLoadingCategories;
 
   return (
     <div className="flex-1 space-y-4 p-8 pt-6">
@@ -83,7 +89,7 @@ export default function AdminProductsPage() {
               {isLoading && <TableRow><TableCell colSpan={6} className="text-center">Loading products...</TableCell></TableRow>}
               {!isLoading && products?.map((product) => {
                 const productImage = PlaceHolderImages.find(p => p.id === (product.imageIds && product.imageIds[0]));
-                const category = categories.find(c => c.id === product.categoryId);
+                const category = categories?.find(c => c.id === product.categoryId);
                 return (
                   <TableRow key={product.id}>
                     <TableCell className="hidden sm:table-cell">
@@ -98,7 +104,7 @@ export default function AdminProductsPage() {
                     </TableCell>
                     <TableCell className="font-medium">{product.name}</TableCell>
                     <TableCell>
-                      <Badge variant="outline">{category?.name}</Badge>
+                      <Badge variant="outline">{category?.name || 'N/A'}</Badge>
                     </TableCell>
                     <TableCell className="hidden md:table-cell">
                       {product.stock}
@@ -126,6 +132,13 @@ export default function AdminProductsPage() {
                   </TableRow>
                 );
               })}
+               {!isLoading && !products?.length && (
+                    <TableRow>
+                        <TableCell colSpan={6} className="h-24 text-center">
+                        No products found.
+                        </TableCell>
+                    </TableRow>
+                )}
             </TableBody>
           </Table>
         </CardContent>

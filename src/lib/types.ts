@@ -1,22 +1,23 @@
 import { Timestamp } from "firebase/firestore";
 
 export type Category = {
-  id: number;
+  id: string;
   name: string;
   slug: string;
   imageId: string;
 };
 
 export type Product = {
-  id: string; // Changed to string for Firestore document ID
+  id: string;
   name: string;
   slug: string;
   description: string;
   price: number;
   stock: number;
-  categoryId: number; // Keeping as number to match mock data for now
+  categoryId: string;
   imageIds: string[];
   sold?: number;
+  createdAt: Timestamp;
 };
 
 export type UserProfile = {
@@ -29,7 +30,7 @@ export type UserProfile = {
 
 export type Order = {
   id: string;
-  userId: string; // Changed to string for Firestore user ID
+  userId: string;
   date: string;
   total: number;
   status: 'Pending' | 'Processing' | 'Shipped' | 'Delivered' | 'Cancelled';
@@ -37,13 +38,13 @@ export type Order = {
 };
 
 export type OrderItem = {
-  productId: string; // Changed to string
+  productId: string;
   quantity: number;
   price: number;
 };
 
 export type Customer = {
-  id: string; // Changed to string
+  id: string;
   name: string;
   email: string;
   totalOrders: number;
