@@ -21,6 +21,13 @@ const formSchema = z.object({
 
 type FormValues = z.infer<typeof formSchema>;
 
+async function uploadImageAndGetURL(storage: any, file: File, path: string): Promise<string> {
+    const filePath = `${path}/${Date.now()}_${file.name}`;
+    const storageRef = ref(storage, filePath);
+    await uploadBytes(storageRef, file);
+    return getDownloadURL(storageRef);
+}
+
 export default function NewProductPage() {
   const firestore = useFirestore();
   const storage = useStorage();
@@ -28,30 +35,33 @@ export default function NewProductPage() {
   const { toast } = useToast();
   const [isSubmitting, setIsSubmitting] = useState(false);
 
-  const onSubmit = async (values: FormValues, imageFile: File | null) => {
+  const onSubmit = async (values: FormValues, mainImage: File | null, galleryImages: File[]) => {
     if (!firestore || !storage) return;
-    if (!imageFile) {
+    if (!mainImage) {
         toast({
             variant: "destructive",
-            title: "Image is required",
-            description: "Please upload a product image."
+            title: "Main image is required",
+            description: "Please upload a main product image."
         });
         return;
     }
     setIsSubmitting(true);
     
     try {
-      // 1. Upload image to Firebase Storage
-      const filePath = `products/${Date.now()}_${imageFile.name}`;
-      const storageRef = ref(storage, filePath);
-      await uploadBytes(storageRef, imageFile);
-      const imageUrl = await getDownloadURL(storageRef);
+      // 1. Upload main image
+      const imageUrl = await uploadImageAndGetURL(storage, mainImage, "products");
 
-      // 2. Add product to Firestore
+      // 2. Upload gallery images in parallel
+      const galleryImageUrls = await Promise.all(
+        galleryImages.map(file => uploadImageAndGetURL(storage, file, "products/gallery"))
+      );
+
+      // 3. Add product to Firestore
       const productsCollection = collection(firestore, "products");
       await addDoc(productsCollection, {
         ...values,
         imageUrl,
+        galleryImageUrls,
         sold: 0,
         createdAt: serverTimestamp(),
       });

@@ -1,4 +1,3 @@
-
 import { Timestamp } from "firebase/firestore";
 
 export type Category = {
@@ -17,6 +16,7 @@ export type Product = {
   stock: number;
   categoryId: string;
   imageUrl: string;
+  galleryImageUrls?: string[];
   sold?: number;
   createdAt: Timestamp;
 };

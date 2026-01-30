@@ -28,6 +28,9 @@ import { useCollection, useFirestore, useMemoFirebase } from "@/firebase";
 import { collection } from "firebase/firestore";
 import { Skeleton } from "../ui/skeleton";
 import { ImageUpload } from "./image-upload";
+import { Label } from "../ui/label";
+import Image from "next/image";
+import { X } from "lucide-react";
 
 const formSchema = z.object({
   name: z.string().min(2, "Name must be at least 2 characters."),
@@ -42,13 +45,15 @@ type ProductFormValues = z.infer<typeof formSchema>;
 
 type ProductFormProps = {
   product?: Product;
-  onSubmit: (values: ProductFormValues, imageFile: File | null) => void;
+  onSubmit: (values: ProductFormValues, mainImage: File | null, galleryImages: File[]) => void;
   isSubmitting: boolean;
 };
 
 export function ProductForm({ product, onSubmit, isSubmitting }: ProductFormProps) {
   const firestore = useFirestore();
-  const [imageFile, setImageFile] = useState<File | null>(null);
+  const [mainImageFile, setMainImageFile] = useState<File | null>(null);
+  const [galleryImageFiles, setGalleryImageFiles] = useState<File[]>([]);
+  const [galleryPreviews, setGalleryPreviews] = useState<string[]>(product?.galleryImageUrls || []);
 
   const categoriesQuery = useMemoFirebase(() => {
     if (!firestore) return null;
@@ -85,8 +90,23 @@ export function ProductForm({ product, onSubmit, isSubmitting }: ProductFormProp
   }, [form.watch('name'), product, form]);
 
   const handleFormSubmit = (values: ProductFormValues) => {
-    onSubmit(values, imageFile);
-  }
+    onSubmit(values, mainImageFile, galleryImageFiles);
+  };
+  
+  const handleGalleryFileChange = (e: React.ChangeEvent<HTMLInputElement>) => {
+    if (e.target.files) {
+      const files = Array.from(e.target.files);
+      setGalleryImageFiles(prev => [...prev, ...files]);
+      const newPreviews = files.map(file => URL.createObjectURL(file));
+      setGalleryPreviews(prev => [...prev, ...newPreviews]);
+    }
+  };
+  
+  const removeGalleryImage = (index: number) => {
+    setGalleryImageFiles(prev => prev.filter((_, i) => i !== index));
+    setGalleryPreviews(prev => prev.filter((_, i) => i !== index));
+  };
+
 
   return (
     <Form {...form}>
@@ -98,7 +118,7 @@ export function ProductForm({ product, onSubmit, isSubmitting }: ProductFormProp
             <FormItem>
               <FormLabel>Product Name</FormLabel>
               <FormControl>
-                <Input placeholder="Golden Serenity Ring" {...field} />
+                <Input placeholder="Sterling Silver Necklace" {...field} />
               </FormControl>
               <FormMessage />
             </FormItem>
@@ -111,7 +131,7 @@ export function ProductForm({ product, onSubmit, isSubmitting }: ProductFormProp
             <FormItem>
               <FormLabel>Slug</FormLabel>
               <FormControl>
-                <Input placeholder="golden-serenity-ring" {...field} />
+                <Input placeholder="sterling-silver-necklace" {...field} />
               </FormControl>
                <FormDescription>
                 This is the URL-friendly version of the name.
@@ -121,7 +141,28 @@ export function ProductForm({ product, onSubmit, isSubmitting }: ProductFormProp
           )}
         />
         
-        <ImageUpload onFileSelect={setImageFile} initialImageUrl={product?.imageUrl} label="Product Image" />
+        <ImageUpload onFileSelect={setMainImageFile} initialImageUrl={product?.imageUrl} label="Main Product Image" />
+        
+        <div className="space-y-2">
+            <Label htmlFor="gallery-images">Gallery Images (3+ recommended)</Label>
+            <Input id="gallery-images" type="file" multiple accept="image/*" onChange={handleGalleryFileChange} />
+            <div className="mt-4 grid grid-cols-3 sm:grid-cols-4 md:grid-cols-5 gap-4">
+              {galleryPreviews.map((src, index) => (
+                <div key={index} className="relative aspect-square">
+                  <Image src={src} alt={`Gallery preview ${index + 1}`} fill className="rounded-md object-cover"/>
+                  <Button
+                    type="button"
+                    variant="destructive"
+                    size="icon"
+                    className="absolute -top-2 -right-2 h-6 w-6 rounded-full"
+                    onClick={() => removeGalleryImage(index)}
+                  >
+                    <X className="h-4 w-4" />
+                  </Button>
+                </div>
+              ))}
+            </div>
+        </div>
 
         <FormField
           control={form.control}
@@ -130,7 +171,7 @@ export function ProductForm({ product, onSubmit, isSubmitting }: ProductFormProp
             <FormItem>
               <FormLabel>Description</FormLabel>
               <FormControl>
-                <Textarea placeholder="A beautiful ring with a classic design." {...field} />
+                <Textarea placeholder="A beautiful piece of jewelry..." {...field} />
               </FormControl>
               <FormMessage />
             </FormItem>

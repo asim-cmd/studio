@@ -23,6 +23,13 @@ const formSchema = z.object({
 
 type FormValues = z.infer<typeof formSchema>;
 
+async function uploadImageAndGetURL(storage: any, file: File, path: string): Promise<string> {
+    const filePath = `${path}/${Date.now()}_${file.name}`;
+    const storageRef = ref(storage, filePath);
+    await uploadBytes(storageRef, file);
+    return getDownloadURL(storageRef);
+}
+
 export default function EditProductPage({ params }: { params: { productId: string } }) {
   const firestore = useFirestore();
   const storage = useStorage();
@@ -37,25 +44,36 @@ export default function EditProductPage({ params }: { params: { productId: strin
   
   const { data: product, isLoading } = useDoc<Product>(productRef);
 
-  const onSubmit = async (values: FormValues, imageFile: File | null) => {
+  const onSubmit = async (values: FormValues, mainImage: File | null, galleryImages: File[]) => {
     if (!firestore || !product || !storage) return;
     setIsSubmitting(true);
     
     try {
       let imageUrl = product.imageUrl;
-      // If a new image is provided, upload it and get the new URL
-      if (imageFile) {
-        const filePath = `products/${Date.now()}_${imageFile.name}`;
-        const storageRef = ref(storage, filePath);
-        await uploadBytes(storageRef, imageFile);
-        imageUrl = await getDownloadURL(storageRef);
+      // If a new main image is provided, upload it
+      if (mainImage) {
+        imageUrl = await uploadImageAndGetURL(storage, mainImage, "products");
       }
-
-      const docRef = doc(firestore, 'products', product.id);
-      await setDoc(docRef, {
+      
+      // Overwrite gallery: upload new images and get URLs
+      const galleryImageUrls = await Promise.all(
+        galleryImages.map(file => {
+          // If it's already a URL, just return it. If it's a file, upload it.
+          if (typeof file === 'string') return Promise.resolve(file);
+          return uploadImageAndGetURL(storage, file, "products/gallery");
+        })
+      );
+      
+      const updatedProductData = {
         ...values,
         imageUrl,
-      }, { merge: true });
+        // A simple implementation: we overwrite the gallery. A more complex one would merge.
+        // For simplicity, let's assume the form gives us the final desired state of gallery files.
+        galleryImageUrls, 
+      };
+
+      const docRef = doc(firestore, 'products', product.id);
+      await setDoc(docRef, updatedProductData, { merge: true });
 
       toast({
         title: "Product Updated",
