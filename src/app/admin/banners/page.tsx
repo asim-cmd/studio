@@ -89,6 +89,7 @@ function ContentBlockForm({ contentBlock, onSave, onCancel, isSaving }: { conten
 // Define the content areas that are editable on the site
 const editableContentAreas = [
   { id: 'homepage-hero', name: 'Homepage Hero', description: 'The main banner at the top of the homepage.' },
+  { id: 'homepage-promo-1', name: 'Homepage Promo Section', description: 'A promotional banner displayed on the homepage, after New Arrivals.' },
   { id: 'about-story', name: 'About Page - Story', description: 'The first content section on the About Us page.' },
   { id: 'about-promise', name: 'About Page - Promise', description: 'The second content section on the About Us page.' },
   { id: 'contact-image', name: 'Contact Page Image', description: 'The image displayed on the contact page.' },

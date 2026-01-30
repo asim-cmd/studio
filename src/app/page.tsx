@@ -17,12 +17,51 @@ import { collection, query, where, limit, orderBy } from "firebase/firestore";
 import type { Product, Category, ContentBlock } from "@/lib/types";
 import { Skeleton } from "@/components/ui/skeleton";
 
+function PromoSection({ block }: { block?: ContentBlock }) {
+  if (!block || !block.imageUrl) {
+    // If there's no block or no image URL for it, don't render anything.
+    // This allows admins to effectively "disable" the section by removing its content.
+    return null; 
+  }
+
+  return (
+    <section className="container mx-auto px-4">
+      <div className="relative h-[40vh] md:h-[50vh] w-full my-12 md:my-16 lg:my-20 rounded-lg overflow-hidden border">
+        <Image
+          src={block.imageUrl}
+          alt={block.altText || block.title || "Promotional banner"}
+          fill
+          className="object-cover"
+        />
+        <div className="absolute inset-0 bg-black/40" />
+        <div className="relative h-full flex flex-col items-center justify-center text-center text-white p-4 animate-in fade-in-0 slide-in-from-bottom-12 duration-1000">
+          <h2 className="text-3xl md:text-5xl font-headline font-bold tracking-tight text-shadow-lg">
+            {block.title || "Special Collection"}
+          </h2>
+          <p className="mt-4 max-w-2xl text-md md:text-lg">
+            {block.subtitle || "Explore our limited edition items."}
+          </p>
+          {block.linkUrl && (
+            <Button asChild size="lg" className="mt-8 font-bold">
+              <Link href={block.linkUrl}>Shop Now</Link>
+            </Button>
+          )}
+        </div>
+      </div>
+    </section>
+  );
+}
+
 export default function Home() {
   const firestore = useFirestore();
 
   const heroContentQuery = useMemoFirebase(() => firestore ? query(collection(firestore, 'content_blocks'), where('blockId', '==', 'homepage-hero'), limit(1)) : null, [firestore]);
   const { data: heroContent, isLoading: isLoadingBanner } = useCollection<ContentBlock>(heroContentQuery);
   const heroBlock = heroContent?.[0];
+
+  const promoBlockQuery = useMemoFirebase(() => firestore ? query(collection(firestore, 'content_blocks'), where('blockId', '==', 'homepage-promo-1'), limit(1)) : null, [firestore]);
+  const { data: promoBlockData, isLoading: isLoadingPromo } = useCollection<ContentBlock>(promoBlockQuery);
+  const promoBlock = promoBlockData?.[0];
 
   const categoriesQuery = useMemoFirebase(() => firestore ? query(collection(firestore, "categories"), limit(4)) : null, [firestore]);
   const { data: categories, isLoading: isLoadingCategories } = useCollection<Category>(categoriesQuery);
@@ -123,6 +162,15 @@ export default function Home() {
           <CarouselNext className="hidden lg:flex" />
         </Carousel>
       </section>
+
+      {/* Promo Section */}
+      {isLoadingPromo && (
+        <section className="container mx-auto px-4">
+            <Skeleton className="h-[40vh] md:h-[50vh] w-full my-12 md:my-16 lg:my-20 rounded-lg" />
+        </section>
+      )}
+      {!isLoadingPromo && <PromoSection block={promoBlock} />}
+
 
       {/* Best Sellers Section */}
       <section className="container mx-auto px-4">

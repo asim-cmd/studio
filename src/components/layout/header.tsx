@@ -20,16 +20,19 @@ import { LogoIcon } from "../icons";
 import { categories } from "@/lib/data";
 import { useAuth, useUser } from "@/firebase";
 import { signOut } from "firebase/auth";
-import { useRouter } from "next/navigation";
+import { usePathname, useRouter, useSearchParams } from "next/navigation";
 import { useToast } from "@/hooks/use-toast";
 import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuLabel, DropdownMenuSeparator, DropdownMenuTrigger } from "../ui/dropdown-menu";
 import { useAdmin } from "@/hooks/use-admin";
+import { cn } from "@/lib/utils";
 
 export function Header() {
   const { user, isUserLoading } = useUser();
   const { isAdmin } = useAdmin();
   const auth = useAuth();
   const router = useRouter();
+  const pathname = usePathname();
+  const searchParams = useSearchParams();
   const { toast } = useToast();
 
   const handleLogout = async () => {
@@ -49,8 +52,10 @@ export function Header() {
     }
   };
 
+  const activeCategory = searchParams.get('category');
+
   return (
-    <header className="sticky top-0 z-50 w-full border-b bg-background/95 backdrop-blur supports-[backdrop-filter]:bg-background/60">
+    <header className="sticky top-0 z-50 w-full border-b bg-background/95 backdrop-blur supports-[backdrop-filter]:bg-background/60 shadow-sm">
       <div className="container mx-auto flex h-16 items-center justify-between px-4">
         <div className="flex items-center gap-6">
           <Link href="/" className="flex items-center gap-2">
@@ -60,18 +65,27 @@ export function Header() {
             </span>
           </Link>
           <nav className="hidden md:flex gap-6">
-            {categories.map((category) => (
-              <Link
-                key={category.id}
-                href={`/shop?category=${category.slug}`}
-                className="text-sm font-medium text-muted-foreground transition-colors hover:text-foreground"
-              >
-                {category.name}
-              </Link>
-            ))}
+            {categories.map((category) => {
+               const isActive = pathname === '/shop' && activeCategory === category.slug;
+               return (
+                <Link
+                  key={category.id}
+                  href={`/shop?category=${category.slug}`}
+                  className={cn(
+                    "text-sm font-medium text-muted-foreground transition-colors hover:text-primary",
+                    isActive && "text-primary font-semibold"
+                  )}
+                >
+                  {category.name}
+                </Link>
+               )
+            })}
             <Link
                 href="/about"
-                className="text-sm font-medium text-muted-foreground transition-colors hover:text-foreground"
+                className={cn(
+                  "text-sm font-medium text-muted-foreground transition-colors hover:text-primary",
+                  pathname === '/about' && "text-primary font-semibold"
+                )}
               >
                 About Us
               </Link>
@@ -143,18 +157,26 @@ export function Header() {
             </SheetTrigger>
             <SheetContent side="left">
               <nav className="grid gap-6 text-lg font-medium mt-8">
-                {categories.map((category) => (
+                {categories.map((category) => {
+                  const isActive = pathname === '/shop' && activeCategory === category.slug;
+                  return (
                   <Link
                     key={category.id}
                     href={`/shop?category=${category.slug}`}
-                    className="text-muted-foreground transition-colors hover:text-foreground"
+                    className={cn(
+                      "text-muted-foreground transition-colors hover:text-primary",
+                      isActive && "text-primary font-semibold"
+                    )}
                   >
                     {category.name}
                   </Link>
-                ))}
+                )})}
                  <Link
                     href="/about"
-                    className="text-muted-foreground transition-colors hover:text-foreground"
+                    className={cn(
+                      "text-muted-foreground transition-colors hover:text-primary",
+                       pathname === '/about' && "text-primary font-semibold"
+                    )}
                   >
                     About Us
                   </Link>
