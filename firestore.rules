@@ -195,14 +195,15 @@ service cloud.firestore {
     /**
      * @description Rules for the collection that defines administrator roles.
      * @path /roles_admin/{userId}
-     * @allow (get) An owner reading their own admin role document, or an admin reading any role document.
+     * @allow (get) A user reading their own admin role document. This is required for the app to determine if the user is an admin.
+     * @allow (list) An admin listing all admin role documents.
      * @allow (create) An existing admin granting another user's admin privileges.
      * @deny (list) A regular user trying to discover who all the admins are.
      * @principle Secures the role management system itself, ensuring only admins can manage roles, but allows individuals to check their own status.
      */
     match /roles_admin/{userId} {
-      allow get: if isOwner(userId) || isAdmin();
-      allow list: if isSignedIn();
+      allow get: if isOwner(userId);
+      allow list: if isAdmin();
       allow create: if isAdmin();
       allow update: if isAdmin() && resource != null;
       allow delete: if isAdmin() && resource != null;
