@@ -35,13 +35,18 @@ export type Order = {
   orderDate: Timestamp;
   totalAmount: number;
   status: 'Pending' | 'Processing' | 'Shipped' | 'Delivered' | 'Cancelled';
+  paymentProofUrl?: string;
+  shippingInfo: { [key: string]: string };
   // items are in a subcollection
 };
 
 export type OrderItem = {
+  id: string;
   productId: string;
+  name: string;
+  imageUrl: string;
   quantity: number;
-  price: number;
+  unitPrice: number;
 };
 
 export type Customer = {

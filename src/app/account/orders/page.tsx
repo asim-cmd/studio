@@ -1,12 +1,25 @@
+"use client";
+
+import { useMemo } from "react";
+import { collection } from "firebase/firestore";
+import Link from "next/link";
+import { useCollection, useFirestore, useUser, useMemoFirebase } from "@/firebase";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
-import { orders } from "@/lib/data";
-import Link from "next/link";
+import type { Order } from "@/lib/types";
 
 export default function AccountOrdersPage() {
-    const userOrders = orders.filter(o => o.userId === '1'); // Mock: get orders for user 1
+    const { user } = useUser();
+    const firestore = useFirestore();
+
+    const ordersQuery = useMemoFirebase(() => {
+        if (!firestore || !user) return null;
+        return collection(firestore, `users/${user.uid}/orders`);
+    }, [firestore, user]);
+
+    const { data: userOrders, isLoading } = useCollection<Order>(ordersQuery);
 
     return (
         <Card>
@@ -26,17 +39,22 @@ export default function AccountOrdersPage() {
                         </TableRow>
                     </TableHeader>
                     <TableBody>
-                        {userOrders.length > 0 ? userOrders.map((order) => (
+                        {isLoading && (
+                             <TableRow>
+                                <TableCell colSpan={5} className="text-center h-24">Loading your orders...</TableCell>
+                            </TableRow>
+                        )}
+                        {!isLoading && userOrders && userOrders.length > 0 ? userOrders.map((order) => (
                             <TableRow key={order.id}>
-                                <TableCell className="font-medium">{order.id}</TableCell>
-                                <TableCell>{order.date}</TableCell>
+                                <TableCell className="font-medium">#{order.id.substring(0, 7)}...</TableCell>
+                                <TableCell>{order.orderDate.toDate().toLocaleDateString()}</TableCell>
                                 <TableCell>
                                     <Badge variant={order.status === 'Delivered' ? 'default' : 'secondary'}>{order.status}</Badge>
                                 </TableCell>
-                                <TableCell className="text-right">${order.total.toFixed(2)}</TableCell>
+                                <TableCell className="text-right">${order.totalAmount.toFixed(2)}</TableCell>
                                 <TableCell className="text-right">
                                     <Button asChild variant="outline" size="sm">
-                                        <Link href="#">View</Link>
+                                        <Link href={`/account/orders/${order.id}`}>View</Link>
                                     </Button>
                                 </TableCell>
                             </TableRow>

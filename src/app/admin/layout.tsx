@@ -181,7 +181,13 @@ export default function AdminLayout({
           </div>
         </SidebarFooter>
       </Sidebar>
-      <SidebarInset>{children}</SidebarInset>
+      <SidebarInset>
+        <header className="sticky top-0 z-40 flex h-14 items-center gap-4 border-b bg-background px-4 sm:static sm:h-auto sm:border-0 sm:bg-transparent sm:px-6">
+          <SidebarTrigger className="md:hidden" />
+          <div className="hidden font-semibold md:block">Admin Panel</div>
+        </header>
+        {children}
+      </SidebarInset>
     </SidebarProvider>
   );
 }

@@ -2,6 +2,7 @@
 "use client";
 
 import React, { useState } from "react";
+import Link from "next/link";
 import { Button } from "@/components/ui/button";
 import {
   Card,
@@ -44,7 +45,7 @@ function UpdateStatusDialog({ order, isOpen, onOpenChange, onUpdate }: { order: 
                 <DialogHeader>
                     <DialogTitle>Update Order Status</DialogTitle>
                     <DialogDescription>
-                        Update the status for order #{order.id}.
+                        Update the status for order #{order.id.substring(0,7)}.
                     </DialogDescription>
                 </DialogHeader>
                 <div className="py-4">
@@ -104,7 +105,7 @@ export default function AdminOrdersPage() {
 
         toast({
             title: "Order Updated",
-            description: `Order #${selectedOrder.id} status has been updated to ${status}.`
+            description: `Order status has been updated to ${status}.`
         });
         setIsStatusDialogOpen(false);
         setSelectedOrder(null);
@@ -142,7 +143,7 @@ export default function AdminOrdersPage() {
                                 const customerName = usersMap.get(order.userId) || "Unknown User";
                                 return (
                                     <TableRow key={order.id}>
-                                        <TableCell className="font-medium">{order.id}</TableCell>
+                                        <TableCell className="font-medium">#{order.id.substring(0, 7)}...</TableCell>
                                         <TableCell>{customerName}</TableCell>
                                         <TableCell>{order.orderDate.toDate().toLocaleDateString()}</TableCell>
                                         <TableCell>
@@ -159,7 +160,9 @@ export default function AdminOrdersPage() {
                                                 </DropdownMenuTrigger>
                                                 <DropdownMenuContent align="end">
                                                     <DropdownMenuLabel>Actions</DropdownMenuLabel>
-                                                    <DropdownMenuItem disabled>View Details</DropdownMenuItem>
+                                                    <DropdownMenuItem asChild>
+                                                        <Link href={`/admin/orders/${order.id}?userId=${order.userId}`}>View Details</Link>
+                                                    </DropdownMenuItem>
                                                     <DropdownMenuItem onClick={() => handleOpenUpdateStatus(order)}>Update Status</DropdownMenuItem>
                                                 </DropdownMenuContent>
                                             </DropdownMenu>

@@ -170,6 +170,11 @@
         "status": {
           "type": "string",
           "description": "Status of the order (e.g., pending, processing, completed)."
+        },
+        "paymentProofUrl": {
+          "type": "string",
+          "description": "URL of the uploaded payment proof image.",
+          "format": "uri"
         }
       },
       "required": [
