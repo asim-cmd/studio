@@ -1,3 +1,6 @@
+"use client";
+
+import { useState, useEffect } from "react";
 import { Button } from "@/components/ui/button";
 import {
   Card,
@@ -11,9 +14,73 @@ import { Label } from "@/components/ui/label";
 import { PlaceHolderImages } from "@/lib/placeholder-images";
 import Image from "next/image";
 import { UploadCloud } from "lucide-react";
+import { useFirestore, useDoc, useMemoFirebase, setDocumentNonBlocking } from "@/firebase";
+import { doc } from "firebase/firestore";
+import { useToast } from "@/hooks/use-toast";
+import type { Banner } from "@/lib/types";
+import { Skeleton } from "@/components/ui/skeleton";
 
 export default function AdminBannersPage() {
-  const heroImage = PlaceHolderImages.find(p => p.id === 'hero');
+  const firestore = useFirestore();
+  const { toast } = useToast();
+  const [isSubmitting, setIsSubmitting] = useState(false);
+
+  // Let's use a fixed ID for the homepage hero banner
+  const bannerId = "homepage-hero";
+  
+  const bannerRef = useMemoFirebase(() => {
+      if (!firestore) return null;
+      return doc(firestore, "banners", bannerId)
+  }, [firestore, bannerId]);
+  
+  const { data: banner, isLoading } = useDoc<Banner>(bannerRef);
+
+  // Local state for form fields
+  const [altText, setAltText] = useState("");
+  const [linkUrl, setLinkUrl] = useState("");
+
+  useEffect(() => {
+    if (banner) {
+      setAltText(banner.altText);
+      setLinkUrl(banner.linkUrl || "");
+    }
+  }, [banner]);
+
+  const handleSave = async () => {
+      if (!firestore) return;
+      setIsSubmitting(true);
+
+      const docRef = doc(firestore, 'banners', bannerId);
+      
+      const dataToSave: Partial<Banner> = {
+          altText,
+          linkUrl,
+      };
+
+      // If the banner doesn't exist yet, we should also save the placeholder image URL
+      // so it becomes permanent in our DB.
+      if (!banner) {
+          const placeholderHeroImage = PlaceHolderImages.find(p => p.id === 'hero');
+          if (placeholderHeroImage) {
+              dataToSave.imageUrl = placeholderHeroImage.imageUrl;
+          }
+      }
+
+      setDocumentNonBlocking(docRef, dataToSave, { merge: true });
+
+      toast({
+          title: "Banner Updated",
+          description: "The homepage banner details have been saved.",
+      });
+      setIsSubmitting(false);
+  };
+  
+  // The hero image from placeholder is just for display if the banner doc doesn't exist yet
+  const placeholderHeroImage = PlaceHolderImages.find(p => p.id === 'hero');
+  const displayImage = banner?.imageUrl || placeholderHeroImage?.imageUrl;
+  const displayAlt = banner?.altText || "Hero Banner Preview";
+  const imageHint = placeholderHeroImage?.imageHint;
+
 
   return (
     <div className="flex-1 space-y-4 p-8 pt-6">
@@ -29,31 +96,53 @@ export default function AdminBannersPage() {
         </CardHeader>
         <CardContent className="space-y-6">
           <div>
-            <Label>Current Banner</Label>
+            <Label>Current Banner Preview</Label>
             <div className="mt-2 aspect-video w-full max-w-2xl relative rounded-md overflow-hidden border">
-              {heroImage && (
+              {isLoading && <Skeleton className="w-full h-full" />}
+              {!isLoading && displayImage && (
                 <Image
-                  src={heroImage.imageUrl}
-                  alt="Hero Banner Preview"
+                  src={displayImage}
+                  alt={displayAlt}
                   fill
                   className="object-cover"
-                  data-ai-hint={heroImage.imageHint}
+                  data-ai-hint={imageHint}
                 />
               )}
             </div>
           </div>
+           <div className="space-y-2">
+              <Label htmlFor="altText">Alt Text</Label>
+              <Input 
+                id="altText" 
+                value={altText} 
+                onChange={(e) => setAltText(e.target.value)}
+                placeholder="Descriptive text for screen readers"
+                disabled={isLoading}
+              />
+          </div>
+           <div className="space-y-2">
+              <Label htmlFor="linkUrl">Link URL</Label>
+              <Input 
+                id="linkUrl" 
+                value={linkUrl}
+                onChange={(e) => setLinkUrl(e.target.value)}
+                placeholder="/shop/new-arrivals"
+                disabled={isLoading}
+              />
+              <p className="text-sm text-muted-foreground">Where the banner should link to. Leave empty for no link.</p>
+          </div>
           <div>
-            <Label htmlFor="banner-upload">Upload New Banner</Label>
-            <div className="mt-2 flex justify-center rounded-lg border border-dashed border-input px-6 py-10">
+            <Label htmlFor="banner-upload">Upload New Banner (Coming Soon)</Label>
+            <div className="mt-2 flex justify-center rounded-lg border border-dashed border-input px-6 py-10 opacity-50 cursor-not-allowed">
                 <div className="text-center">
                     <UploadCloud className="mx-auto h-12 w-12 text-muted-foreground" />
                     <div className="mt-4 flex text-sm leading-6 text-muted-foreground">
                         <Label
-                            htmlFor="banner-upload"
-                            className="relative cursor-pointer rounded-md font-semibold text-primary focus-within:outline-none focus-within:ring-2 focus-within:ring-ring focus-within:ring-offset-2 hover:text-primary/80"
+                            htmlFor="banner-upload-disabled"
+                            className="relative cursor-not-allowed rounded-md font-semibold text-primary"
                         >
                             <span>Upload a file</span>
-                            <Input id="banner-upload" name="banner-upload" type="file" className="sr-only" />
+                            <Input id="banner-upload-disabled" name="banner-upload" type="file" className="sr-only" disabled />
                         </Label>
                         <p className="pl-1">or drag and drop</p>
                     </div>
@@ -63,7 +152,9 @@ export default function AdminBannersPage() {
           </div>
         </CardContent>
         <CardHeader>
-            <Button>Save Banner</Button>
+            <Button onClick={handleSave} disabled={isSubmitting || isLoading}>
+              {isSubmitting ? "Saving..." : "Save Banner"}
+            </Button>
         </CardHeader>
       </Card>
     </div>

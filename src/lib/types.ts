@@ -50,3 +50,10 @@ export type Customer = {
   totalSpent: number;
   joinDate: string;
 };
+
+export type Banner = {
+  id: string;
+  imageUrl: string;
+  altText: string;
+  linkUrl?: string;
+};
