@@ -1,0 +1,118 @@
+"use client";
+
+import Link from "next/link";
+import { usePathname } from "next/navigation";
+import {
+  SidebarProvider,
+  Sidebar,
+  SidebarHeader,
+  SidebarContent,
+  SidebarMenu,
+  SidebarMenuItem,
+  SidebarMenuButton,
+  SidebarFooter,
+  SidebarInset,
+  SidebarTrigger,
+} from "@/components/ui/sidebar";
+import { LogoIcon } from "@/components/icons";
+import {
+  BarChart,
+  Gem,
+  LayoutDashboard,
+  Package,
+  Settings,
+  Users,
+  Wallet,
+  FileText,
+  Image as ImageIcon,
+  LogOut,
+} from "lucide-react";
+import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
+import { PlaceHolderImages } from "@/lib/placeholder-images";
+
+const adminNavItems = [
+  { href: "/admin", label: "Dashboard", icon: LayoutDashboard },
+  { href: "/admin/products", label: "Products", icon: Gem },
+  { href: "/admin/orders", label: "Orders", icon: Package },
+  { href: "/admin/customers", label: "Customers", icon: Users },
+  { href: "/admin/reports", label: "Reports", icon: BarChart },
+];
+
+const settingsNavItems = [
+  { href: "/admin/settings", label: "Payment Settings", icon: Wallet },
+  { href: "/admin/banners", label: "Banners", icon: ImageIcon },
+];
+
+export default function AdminLayout({
+  children,
+}: {
+  children: React.ReactNode;
+}) {
+  const pathname = usePathname();
+  const avatarImage = PlaceHolderImages.find(p => p.id === 'user-avatar-1');
+
+  return (
+    <SidebarProvider>
+      <Sidebar>
+        <SidebarHeader>
+          <div className="flex items-center gap-2">
+            <LogoIcon className="size-7 text-primary" />
+            <span className="text-xl font-bold font-headline">Aurum Admin</span>
+            <SidebarTrigger className="ml-auto" />
+          </div>
+        </SidebarHeader>
+        <SidebarContent>
+          <SidebarMenu>
+            {adminNavItems.map((item) => (
+              <SidebarMenuItem key={item.href}>
+                <SidebarMenuButton
+                  asChild
+                  isActive={pathname === item.href}
+                  tooltip={{ children: item.label, side: "right" }}
+                >
+                  <Link href={item.href}>
+                    <item.icon />
+                    <span>{item.label}</span>
+                  </Link>
+                </SidebarMenuButton>
+              </SidebarMenuItem>
+            ))}
+          </SidebarMenu>
+          <SidebarMenu>
+            <p className="px-4 text-xs text-muted-foreground">Settings</p>
+            {settingsNavItems.map((item) => (
+              <SidebarMenuItem key={item.href}>
+                <SidebarMenuButton
+                  asChild
+                  isActive={pathname === item.href}
+                  tooltip={{ children: item.label, side: "right" }}
+                >
+                  <Link href={item.href}>
+                    <item.icon />
+                    <span>{item.label}</span>
+                  </Link>
+                </SidebarMenuButton>
+              </SidebarMenuItem>
+            ))}
+          </SidebarMenu>
+        </SidebarContent>
+        <SidebarFooter>
+          <div className="flex items-center gap-2">
+            <Avatar className="size-8">
+              {avatarImage && <AvatarImage src={avatarImage.imageUrl} alt="Admin" data-ai-hint={avatarImage.imageHint} />}
+              <AvatarFallback>A</AvatarFallback>
+            </Avatar>
+            <div className="flex flex-col text-sm">
+                <span className="font-semibold">Admin User</span>
+                <span className="text-muted-foreground text-xs">admin@aurum.com</span>
+            </div>
+            <Link href="/" className="ml-auto">
+              <LogOut className="size-5 text-muted-foreground hover:text-foreground transition-colors"/>
+            </Link>
+          </div>
+        </SidebarFooter>
+      </Sidebar>
+      <SidebarInset>{children}</SidebarInset>
+    </SidebarProvider>
+  );
+}

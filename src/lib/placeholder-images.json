@@ -1,3 +1,112 @@
 {
-  "placeholderImages": []
+  "placeholderImages": [
+    {
+      "id": "hero",
+      "description": "Elegant jewelry on a dark, luxurious background",
+      "imageUrl": "https://images.unsplash.com/photo-1639268230357-320e0d27a84f?crop=entropy&cs=tinysrgb&fit=max&fm=jpg&ixid=M3w3NDE5ODJ8MHwxfHNlYXJjaHwxfHxqZXdlbHJ5JTIwZGlzcGxheXxlbnwwfHx8fDE3Njk3MjQ4NzF8MA&ixlib=rb-4.1.0&q=80&w=1080",
+      "imageHint": "jewelry display"
+    },
+    {
+      "id": "category-rings",
+      "description": "A collection of beautiful rings",
+      "imageUrl": "https://images.unsplash.com/photo-1762342010421-4ed57f368469?crop=entropy&cs=tinysrgb&fit=max&fm=jpg&ixid=M3w3NDE5ODJ8MHwxfHNlYXJjaHw5fHxyaW5ncyUyMGNvbGxlY3Rpb258ZW58MHx8fHwxNzY5Nzc2MDUwfDA&ixlib=rb-4.1.0&q=80&w=1080",
+      "imageHint": "rings collection"
+    },
+    {
+      "id": "category-necklaces",
+      "description": "Stunning necklaces on display",
+      "imageUrl": "https://images.unsplash.com/photo-1631965004544-1762fc696476?crop=entropy&cs=tinysrgb&fit=max&fm=jpg&ixid=M3w3NDE5ODJ8MHwxfHNlYXJjaHwxfHxuZWNrbGFjZXN8ZW58MHx8fHwxNzY5Nzc2MDUwfDA&ixlib=rb-4.1.0&q=80&w=1080",
+      "imageHint": "necklaces"
+    },
+    {
+      "id": "category-bracelets",
+      "description": "Elegant bracelets on a wrist",
+      "imageUrl": "https://images.unsplash.com/photo-1750233894882-f22006b9fb44?crop=entropy&cs=tinysrgb&fit=max&fm=jpg&ixid=M3w3NDE5ODJ8MHwxfHNlYXJjaHwzfHxicmFjZWxldCUyMG1vZGVsfGVufDB8fHx8MTc2OTc3NjA1MHww&ixlib=rb-4.1.0&q=80&w=1080",
+      "imageHint": "bracelet model"
+    },
+    {
+      "id": "category-earrings",
+      "description": "A pair of sparkling earrings",
+      "imageUrl": "https://images.unsplash.com/photo-1615197419962-90f21da0956d?crop=entropy&cs=tinysrgb&fit=max&fm=jpg&ixid=M3w3NDE5ODJ8MHwxfHNlYXJjaHwxMHx8ZWFycmluZ3N8ZW58MHx8fHwxNzY5Nzc2MDUwfDA&ixlib=rb-4.1.0&q=80&w=1080",
+      "imageHint": "earrings"
+    },
+    {
+      "id": "product-1",
+      "description": "Golden Serenity Ring",
+      "imageUrl": "https://images.unsplash.com/photo-1598560917807-1bae44bd2be8?crop=entropy&cs=tinysrgb&fit=max&fm=jpg&ixid=M3w3NDE5ODJ8MHwxfHNlYXJjaHwyfHxnb2xkJTIwcmluZ3xlbnwwfHx8fDE3Njk3MTA3MDl8MA&ixlib=rb-4.1.0&q=80&w=1080",
+      "imageHint": "gold ring"
+    },
+    {
+      "id": "product-2",
+      "description": "Silver Moonstone Necklace",
+      "imageUrl": "https://images.unsplash.com/photo-1662434921518-e78ecdc3eeaf?crop=entropy&cs=tinysrgb&fit=max&fm=jpg&ixid=M3w3NDE5ODJ8MHwxfHNlYXJjaHwxMHx8c2lsdmVyJTIwbmVja2xhY2V8ZW58MHx8fHwxNzY5NzA2NDE3fDA&ixlib=rb-4.1.0&q=80&w=1080",
+      "imageHint": "silver necklace"
+    },
+    {
+      "id": "product-3",
+      "description": "Rose Gold Charm Bracelet",
+      "imageUrl": "https://images.unsplash.com/photo-1727784891998-58db0d9249ac?crop=entropy&cs=tinysrgb&fit=max&fm=jpg&ixid=M3w3NDE5ODJ8MHwxfHNlYXJjaHw0fHxyb3NlJTIwZ29sZCUyMGJyYWNlbGV0fGVufDB8fHx8MTc2OTc3NjA1MHww&ixlib=rb-4.1.0&q=80&w=1080",
+      "imageHint": "rose gold bracelet"
+    },
+    {
+      "id": "product-4",
+      "description": "Diamond Stud Earrings",
+      "imageUrl": "https://images.unsplash.com/photo-1590156118368-607652ab307a?crop=entropy&cs=tinysrgb&fit=max&fm=jpg&ixid=M3w3NDE5ODJ8MHwxfHNlYXJjaHw4fHxkaWFtb25kJTIwZWFycmluZ3N8ZW58MHx8fHwxNzY5NzEwNzA5fDA&ixlib=rb-4.1.0&q=80&w=1080",
+      "imageHint": "diamond earrings"
+    },
+    {
+      "id": "product-5",
+      "description": "Emerald Pendant",
+      "imageUrl": "https://images.unsplash.com/photo-1536852132171-40eeebc74dbc?crop=entropy&cs=tinysrgb&fit=max&fm=jpg&ixid=M3w3NDE5ODJ8MHwxfHNlYXJjaHwxMHx8ZW1lcmFsZCUyMHBlbmRhbnR8ZW58MHx8fHwxNzY5Nzc2MDUwfDA&ixlib=rb-4.1.0&q=80&w=1080",
+      "imageHint": "emerald pendant"
+    },
+    {
+      "id": "product-6",
+      "description": "Sapphire Engagement Ring",
+      "imageUrl": "https://images.unsplash.com/photo-1605553961482-818a48382ad4?crop=entropy&cs=tinysrgb&fit=max&fm=jpg&ixid=M3w3NDE5ODJ8MHwxfHNlYXJjaHwzfHxzYXBwaGlyZSUyMHJpbmd8ZW58MHx8fHwxNzY5NzMyMDgyfDA&ixlib=rb-4.1.0&q=80&w=1080",
+      "imageHint": "sapphire ring"
+    },
+    {
+      "id": "product-7",
+      "description": "Pearl Drop Necklace",
+      "imageUrl": "https://images.unsplash.com/photo-1654699991520-aaaf4dd2608b?crop=entropy&cs=tinysrgb&fit=max&fm=jpg&ixid=M3w3NDE5ODJ8MHwxfHNlYXJjaHwzfHxwZWFybCUyMG5lY2tsYWNlfGVufDB8fHx8MTc2OTcxMDcwOXww&ixlib=rb-4.1.0&q=80&w=1080",
+      "imageHint": "pearl necklace"
+    },
+    {
+      "id": "product-8",
+      "description": "Gold Bangle",
+      "imageUrl": "https://images.unsplash.com/photo-1611591437281-460bfbe1220a?crop=entropy&cs=tinysrgb&fit=max&fm=jpg&ixid=M3w3NDE5ODJ8MHwxfHNlYXJjaHw5fHxnb2xkJTIwYmFuZ2xlfGVufDB8fHx8MTc2OTY3MjI1MHww&ixlib=rb-4.1.0&q=80&w=1080",
+      "imageHint": "gold bangle"
+    },
+    {
+      "id": "product-9",
+      "description": "Ruby Teardrop Earrings",
+      "imageUrl": "https://images.unsplash.com/photo-1667013878745-e95d52596ab4?crop=entropy&cs=tinysrgb&fit=max&fm=jpg&ixid=M3w3NDE5ODJ8MHwxfHNlYXJjaHw2fHxydWJ5JTIwZWFycmluZ3N8ZW58MHx8fHwxNzY5Nzc2MDUwfDA&ixlib=rb-4.1.0&q=80&w=1080",
+      "imageHint": "ruby earrings"
+    },
+    {
+      "id": "product-10",
+      "description": "Opal Statement Ring",
+      "imageUrl": "https://images.unsplash.com/photo-1657869208653-5a0df262b186?crop=entropy&cs=tinysrgb&fit=max&fm=jpg&ixid=M3w3NDE5ODJ8MHwxfHNlYXJjaHwyfHxvcGFsJTIwcmluZ3xlbnwwfHx8fDE3Njk2NzIyNTB8MA&ixlib=rb-4.1.0&q=80&w=1080",
+      "imageHint": "opal ring"
+    },
+    {
+      "id": "product-11",
+      "description": "Amethyst Locket",
+      "imageUrl": "https://images.unsplash.com/photo-1567175693298-ab0c4166ad6d?crop=entropy&cs=tinysrgb&fit=max&fm=jpg&ixid=M3w3NDE5ODJ8MHwxfHNlYXJjaHw0fHxhbWV0aHlzdCUyMGxvY2tldHxlbnwwfHx8fDE3Njk3NzYwNTB8MA&ixlib=rb-4.1.0&q=80&w=1080",
+      "imageHint": "amethyst locket"
+    },
+    {
+      "id": "product-12",
+      "description": "Turquoise Cuff",
+      "imageUrl": "https://images.unsplash.com/photo-1568160277762-0224a391b5a5?crop=entropy&cs=tinysrgb&fit=max&fm=jpg&ixid=M3w3NDE5ODJ8MHwxfHNlYXJjaHw1fHx0dXJxdW9pc2UlMjBjdWZmfGVufDB8fHx8MTc2OTc3NjA1MHww&ixlib=rb-4.1.0&q=80&w=1080",
+      "imageHint": "turquoise cuff"
+    },
+    {
+      "id": "user-avatar-1",
+      "description": "User avatar",
+      "imageUrl": "https://images.unsplash.com/photo-1521119989659-a83eee488004?crop=entropy&cs=tinysrgb&fit=max&fm=jpg&ixid=M3w3NDE5ODJ8MHwxfHNlYXJjaHw4fHxwZXJzb24lMjBwb3J0cmFpdHxlbnwwfHx8fDE3Njk3NDY1MTR8MA&ixlib=rb-4.1.0&q=80&w=1080",
+      "imageHint": "person portrait"
+    }
+  ]
 }

@@ -1,3 +1,131 @@
+import Image from "next/image";
+import Link from "next/link";
+import { Button } from "@/components/ui/button";
+import { Card, CardContent } from "@/components/ui/card";
+import {
+  Carousel,
+  CarouselContent,
+  CarouselItem,
+  CarouselNext,
+  CarouselPrevious,
+} from "@/components/ui/carousel";
+import { ProductCard } from "@/components/product-card";
+import { categories, products } from "@/lib/data";
+import { PlaceHolderImages } from "@/lib/placeholder-images";
+
 export default function Home() {
-  return <></>;
+  const newArrivals = [...products].sort((a, b) => b.id - a.id).slice(0, 8);
+  const bestSellers = [...products].sort((a, b) => (b.sold || 0) - (a.sold || 0)).slice(0, 8);
+  const heroImage = PlaceHolderImages.find(p => p.id === 'hero');
+
+  return (
+    <div className="space-y-12 md:space-y-16 lg:space-y-20">
+      {/* Hero Section */}
+      <section className="relative h-[60vh] md:h-[80vh] w-full">
+        {heroImage && (
+            <Image
+              src={heroImage.imageUrl}
+              alt={heroImage.description}
+              fill
+              className="object-cover"
+              priority
+              data-ai-hint={heroImage.imageHint}
+            />
+        )}
+        <div className="absolute inset-0 bg-black/40" />
+        <div className="relative h-full flex flex-col items-center justify-center text-center text-white p-4">
+          <h1 className="text-4xl md:text-6xl font-headline font-bold tracking-tight text-shadow-lg">
+            Timeless Elegance, Modern Style
+          </h1>
+          <p className="mt-4 max-w-2xl text-lg md:text-xl">
+            Discover our exclusive collection of handcrafted jewelry, designed to make every moment shine.
+          </p>
+          <Button asChild size="lg" className="mt-8 font-bold">
+            <Link href="/shop">Shop Collection</Link>
+          </Button>
+        </div>
+      </section>
+
+      {/* Categories Section */}
+      <section className="container mx-auto px-4">
+        <div className="text-center mb-8">
+          <h2 className="text-3xl font-headline font-bold">Shop by Category</h2>
+          <p className="text-muted-foreground mt-2">Find your next treasure in our curated collections.</p>
+        </div>
+        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6">
+          {categories.slice(0, 4).map((category) => {
+            const categoryImage = PlaceHolderImages.find(p => p.id === category.imageId);
+            return (
+              <Link href={`/shop?category=${category.slug}`} key={category.id}>
+                <Card className="overflow-hidden group transition-transform duration-300 ease-in-out hover:scale-105 hover:shadow-xl">
+                  <CardContent className="p-0 relative">
+                    <div className="aspect-square w-full relative">
+                      {categoryImage && (
+                        <Image
+                          src={categoryImage.imageUrl}
+                          alt={category.name}
+                          fill
+                          className="object-cover"
+                          data-ai-hint={categoryImage.imageHint}
+                        />
+                      )}
+                      <div className="absolute inset-0 bg-black/20 group-hover:bg-black/10 transition-colors" />
+                    </div>
+                    <div className="absolute bottom-0 left-0 w-full p-4 bg-gradient-to-t from-black/60 to-transparent">
+                      <h3 className="text-xl font-headline font-semibold text-white">{category.name}</h3>
+                    </div>
+                  </CardContent>
+                </Card>
+              </Link>
+            )
+          })}
+        </div>
+      </section>
+
+      {/* New Arrivals Section */}
+      <section className="container mx-auto px-4">
+        <div className="text-center mb-8">
+          <h2 className="text-3xl font-headline font-bold">New Arrivals</h2>
+          <p className="text-muted-foreground mt-2">Be the first to wear our latest designs.</p>
+        </div>
+        <Carousel
+          opts={{
+            align: "start",
+            loop: true,
+          }}
+          className="w-full"
+        >
+          <CarouselContent>
+            {newArrivals.map((product) => (
+              <CarouselItem key={product.id} className="sm:basis-1/2 md:basis-1/3 lg:basis-1/4">
+                <div className="p-1">
+                  <ProductCard product={product} />
+                </div>
+              </CarouselItem>
+            ))}
+          </CarouselContent>
+          <CarouselPrevious className="hidden lg:flex" />
+          <CarouselNext className="hidden lg:flex" />
+        </Carousel>
+      </section>
+
+      {/* Best Sellers Section */}
+      <section className="container mx-auto px-4">
+        <div className="text-center mb-8">
+          <h2 className="text-3xl font-headline font-bold">Our Best Sellers</h2>
+          <p className="text-muted-foreground mt-2">Loved by many, chosen for you.</p>
+        </div>
+        <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-6">
+          {bestSellers.map((product) => (
+            <ProductCard key={product.id} product={product} />
+          ))}
+        </div>
+         <div className="text-center mt-12">
+            <Button asChild size="lg" variant="outline">
+                <Link href="/shop">View All Products</Link>
+            </Button>
+        </div>
+      </section>
+    </div>
+  );
 }
