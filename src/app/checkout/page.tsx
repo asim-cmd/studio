@@ -3,7 +3,6 @@ import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
-import { RadioGroup, RadioGroupItem } from "@/components/ui/radio-group";
 import { Separator } from "@/components/ui/separator";
 import { products } from "@/lib/data";
 
@@ -52,27 +51,6 @@ export default function CheckoutPage() {
                                     <Label htmlFor="phone">Phone Number</Label>
                                     <Input id="phone" type="tel" placeholder="+92 300 1234567" />
                                 </div>
-                            </CardContent>
-                        </Card>
-                         <Card>
-                            <CardHeader>
-                                <CardTitle className="font-headline">Payment Method</CardTitle>
-                            </CardHeader>
-                            <CardContent>
-                                <RadioGroup defaultValue="cod" className="space-y-4">
-                                    <Label htmlFor="cod" className="flex items-center space-x-3 p-4 border rounded-md cursor-pointer has-[:checked]:border-primary">
-                                        <RadioGroupItem value="cod" id="cod" />
-                                        <span>Cash on Delivery (COD)</span>
-                                    </Label>
-                                    <Label htmlFor="easypaisa" className="flex items-center space-x-3 p-4 border rounded-md cursor-pointer has-[:checked]:border-primary">
-                                        <RadioGroupItem value="easypaisa" id="easypaisa" />
-                                        <span>EasyPaisa</span>
-                                    </Label>
-                                    <Label htmlFor="jazzcash" className="flex items-center space-x-3 p-4 border rounded-md cursor-pointer has-[:checked]:border-primary">
-                                        <RadioGroupItem value="jazzcash" id="jazzcash" />
-                                        <span>JazzCash</span>
-                                    </Label>
-                                </RadioGroup>
                             </CardContent>
                         </Card>
                     </div>

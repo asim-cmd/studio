@@ -16,7 +16,7 @@ const footerLinks = [
   {
     title: "About Us",
     links: [
-      { label: "Our Story", href: "#" },
+      { label: "About Us", href: "/about" },
       { label: "Craftsmanship", href: "#" },
       { label: "Blog", href: "#" },
     ],

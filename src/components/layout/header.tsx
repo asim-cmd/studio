@@ -69,6 +69,12 @@ export function Header() {
                 {category.name}
               </Link>
             ))}
+            <Link
+                href="/about"
+                className="text-sm font-medium text-muted-foreground transition-colors hover:text-foreground"
+              >
+                About Us
+              </Link>
           </nav>
         </div>
 
@@ -146,6 +152,12 @@ export function Header() {
                     {category.name}
                   </Link>
                 ))}
+                 <Link
+                    href="/about"
+                    className="text-muted-foreground transition-colors hover:text-foreground"
+                  >
+                    About Us
+                  </Link>
               </nav>
             </SheetContent>
           </Sheet>
