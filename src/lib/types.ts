@@ -1,3 +1,4 @@
+
 import { Timestamp } from "firebase/firestore";
 
 export type Category = {
@@ -31,10 +32,10 @@ export type UserProfile = {
 export type Order = {
   id: string;
   userId: string;
-  date: string;
-  total: number;
+  orderDate: Timestamp;
+  totalAmount: number;
   status: 'Pending' | 'Processing' | 'Shipped' | 'Delivered' | 'Cancelled';
-  items: OrderItem[];
+  // items are in a subcollection
 };
 
 export type OrderItem = {

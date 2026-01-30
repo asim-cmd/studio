@@ -1,3 +1,4 @@
+
 import { Button } from "@/components/ui/button";
 import {
   Card,
@@ -65,6 +66,34 @@ export default function AdminSettingsPage() {
             </CardContent>
             <CardFooter>
                 <Button>Save JazzCash Settings</Button>
+            </CardFooter>
+        </Card>
+
+        <Card>
+            <CardHeader>
+                <CardTitle>Bank Transfer</CardTitle>
+                <CardDescription>Configure bank account details for direct payments.</CardDescription>
+            </CardHeader>
+            <CardContent className="space-y-4">
+                 <div className="flex items-center space-x-2">
+                    <Switch id="bank-enabled" />
+                    <Label htmlFor="bank-enabled">Enable Bank Transfers</Label>
+                </div>
+                <div className="space-y-2">
+                    <Label htmlFor="bank-name">Bank Name</Label>
+                    <Input id="bank-name" placeholder="e.g., HBL" />
+                </div>
+                 <div className="space-y-2">
+                    <Label htmlFor="account-title">Account Title</Label>
+                    <Input id="account-title" placeholder="e.g., Aurum Online" />
+                </div>
+                <div className="space-y-2">
+                    <Label htmlFor="account-number">Account Number / IBAN</Label>
+                    <Input id="account-number" placeholder="Enter your account number or IBAN" />
+                </div>
+            </CardContent>
+            <CardFooter>
+                <Button>Save Bank Settings</Button>
             </CardFooter>
         </Card>
       </div>

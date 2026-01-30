@@ -1,3 +1,4 @@
+
 /**
  * Core Philosophy: This ruleset implements a dual-access security model tailored for an e-commerce platform.
  * It strictly enforces user ownership for personal data (profiles, orders, wishlists) while granting
@@ -94,14 +95,20 @@ service cloud.firestore {
      * @path /users/{userId}/orders/{orderId}
      * @allow (get) The user viewing their own order or an admin viewing it for support.
      * @allow (create) The user creating a new order for themselves.
-     * @deny (update) Any user, including the owner, modifying an order after creation.
-     * @principle Enforces ownership for creation and read, while making orders immutable for data integrity. Admins have read-only access.
+     * @deny (update) A non-admin user modifying an order after creation. Admins can update status.
+     * @principle Enforces ownership for creation and read, while making orders mostly immutable for data integrity. Admins have read/update access.
      */
     match /users/{userId}/orders/{orderId} {
       allow get, list: if isOwner(userId) || isAdmin();
       allow create: if isOwner(userId) && request.resource.data.userId == userId;
-      allow update: if false; // Orders are typically immutable once created.
+      allow update: if isAdmin(); // Allow admins to update status, etc.
       allow delete: if false; // Orders should be archived, not deleted.
+    }
+    
+    // This allows administrators to perform collection group queries on 'orders'
+    // which is necessary for the admin dashboard and global order management.
+    match /{path=**}/orders/{orderId} {
+      allow list, get: if isAdmin();
     }
 
     /**

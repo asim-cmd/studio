@@ -1,3 +1,4 @@
+
 "use client";
 
 import {
@@ -8,10 +9,10 @@ import {
   CardTitle,
 } from "@/components/ui/card";
 import {
-  BarChart,
   DollarSign,
   Package,
   Users,
+  Gem,
 } from "lucide-react";
 import {
   ChartContainer,
@@ -19,6 +20,10 @@ import {
   ChartTooltipContent,
 } from "@/components/ui/chart";
 import { Bar, BarChart as RechartsBarChart, XAxis, YAxis } from "recharts";
+import { useCollection, useFirestore, useMemoFirebase } from "@/firebase";
+import { collection, collectionGroup } from "firebase/firestore";
+import type { Order, UserProfile, Product } from "@/lib/types";
+import { Skeleton } from "@/components/ui/skeleton";
 
 const chartData = [
   { month: "January", sales: 1860 },
@@ -36,6 +41,24 @@ const chartConfig = {
 };
 
 export default function AdminDashboardPage() {
+  const firestore = useFirestore();
+
+  const ordersQuery = useMemoFirebase(() => firestore ? collectionGroup(firestore, "orders") : null, [firestore]);
+  const { data: orders, isLoading: isLoadingOrders } = useCollection<Order>(ordersQuery);
+
+  const usersQuery = useMemoFirebase(() => firestore ? collection(firestore, "users") : null, [firestore]);
+  const { data: users, isLoading: isLoadingUsers } = useCollection<UserProfile>(usersQuery);
+
+  const productsQuery = useMemoFirebase(() => firestore ? collection(firestore, "products") : null, [firestore]);
+  const { data: products, isLoading: isLoadingProducts } = useCollection<Product>(productsQuery);
+
+  const isLoading = isLoadingOrders || isLoadingUsers || isLoadingProducts;
+
+  const totalRevenue = orders ? orders.reduce((sum, order) => sum + order.totalAmount, 0) : 0;
+  const totalCustomers = users ? users.length : 0;
+  const totalSales = orders ? orders.length : 0;
+  const totalProducts = products ? products.length : 0;
+  
   return (
     <div className="flex-1 space-y-4 p-8 pt-6">
       <div className="flex items-center justify-between space-y-2">
@@ -48,9 +71,9 @@ export default function AdminDashboardPage() {
             <DollarSign className="h-4 w-4 text-muted-foreground" />
           </CardHeader>
           <CardContent>
-            <div className="text-2xl font-bold">$45,231.89</div>
+            {isLoading ? <Skeleton className="h-8 w-3/4" /> : <div className="text-2xl font-bold">${totalRevenue.toFixed(2)}</div>}
             <p className="text-xs text-muted-foreground">
-              +20.1% from last month
+              Based on all completed orders.
             </p>
           </CardContent>
         </Card>
@@ -60,9 +83,9 @@ export default function AdminDashboardPage() {
             <Users className="h-4 w-4 text-muted-foreground" />
           </CardHeader>
           <CardContent>
-            <div className="text-2xl font-bold">+2350</div>
+            {isLoading ? <Skeleton className="h-8 w-1/2" /> : <div className="text-2xl font-bold">+{totalCustomers}</div>}
             <p className="text-xs text-muted-foreground">
-              +180.1% from last month
+              Total registered users.
             </p>
           </CardContent>
         </Card>
@@ -72,21 +95,21 @@ export default function AdminDashboardPage() {
             <Package className="h-4 w-4 text-muted-foreground" />
           </CardHeader>
           <CardContent>
-            <div className="text-2xl font-bold">+12,234</div>
+            {isLoading ? <Skeleton className="h-8 w-1/2" /> : <div className="text-2xl font-bold">+{totalSales}</div>}
             <p className="text-xs text-muted-foreground">
-              +19% from last month
+              Total number of orders placed.
             </p>
           </CardContent>
         </Card>
         <Card>
           <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
-            <CardTitle className="text-sm font-medium">Conversion Rate</CardTitle>
-            <BarChart className="h-4 w-4 text-muted-foreground" />
+            <CardTitle className="text-sm font-medium">Total Products</CardTitle>
+            <Gem className="h-4 w-4 text-muted-foreground" />
           </CardHeader>
           <CardContent>
-            <div className="text-2xl font-bold">4.5%</div>
+            {isLoading ? <Skeleton className="h-8 w-1/2" /> : <div className="text-2xl font-bold">{totalProducts}</div>}
             <p className="text-xs text-muted-foreground">
-              +2.1% from last month
+              Number of products in catalog.
             </p>
           </CardContent>
         </Card>
@@ -94,8 +117,8 @@ export default function AdminDashboardPage() {
 
       <Card>
         <CardHeader>
-          <CardTitle>Sales Overview</CardTitle>
-          <CardDescription>An overview of monthly sales.</CardDescription>
+          <CardTitle>Sales Overview (Sample)</CardTitle>
+          <CardDescription>An overview of monthly sales. (Static demo data)</CardDescription>
         </CardHeader>
         <CardContent>
           <ChartContainer config={chartConfig} className="w-full h-[300px]">
