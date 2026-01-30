@@ -10,7 +10,7 @@ import { useAuth, useFirestore, setDocumentNonBlocking } from "@/firebase";
 import { useRouter } from "next/navigation";
 import { useToast } from "@/hooks/use-toast";
 import { createUserWithEmailAndPassword } from "firebase/auth";
-import { doc, serverTimestamp } from "firebase/firestore";
+import { doc, serverTimestamp, collection, getDocs, query, limit } from "firebase/firestore";
 
 export default function RegisterPage() {
   const [name, setName] = useState("");
@@ -26,7 +26,21 @@ export default function RegisterPage() {
   const handleRegister = async (e: React.FormEvent) => {
     e.preventDefault();
     setError(null);
+    if (!firestore) {
+        setError("Database service is not available.");
+        toast({
+            variant: "destructive",
+            title: "Registration Failed",
+            description: "Database service is not available.",
+        });
+        return;
+    }
     try {
+      // Check if this will be the first user, to make them an admin.
+      const adminRolesQuery = query(collection(firestore, "roles_admin"), limit(1));
+      const adminRolesSnapshot = await getDocs(adminRolesQuery);
+      const isFirstUser = adminRolesSnapshot.empty;
+
       const userCredential = await createUserWithEmailAndPassword(auth, email, password);
       const user = userCredential.user;
 
@@ -44,10 +58,20 @@ export default function RegisterPage() {
       
       setDocumentNonBlocking(userDocRef, userData, { merge: true });
       
-      toast({
-        title: "Account Created",
-        description: "You have been successfully registered.",
-      });
+      if (isFirstUser) {
+        const adminRoleDocRef = doc(firestore, "roles_admin", user.uid);
+        setDocumentNonBlocking(adminRoleDocRef, { createdAt: serverTimestamp() }, { merge: true });
+        toast({
+          title: "Admin Account Created",
+          description: "You have been registered as the first user and granted admin privileges.",
+        });
+      } else {
+        toast({
+          title: "Account Created",
+          description: "You have been successfully registered.",
+        });
+      }
+
       router.push("/account");
     } catch (err: any) {
       setError(err.message);
@@ -68,7 +92,7 @@ export default function RegisterPage() {
             <CardDescription>
               Enter your information to create an account.
             </CardDescription>
-          </CardHeader>
+          </Header>
           <CardContent className="grid gap-4">
             <div className="grid gap-2">
               <Label htmlFor="name">Name</Label>

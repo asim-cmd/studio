@@ -1,3 +1,5 @@
+"use client";
+
 import {
     Card,
     CardContent,
@@ -10,9 +12,29 @@ import {
     TableHeader,
     TableRow,
   } from "@/components/ui/table";
-  import { customers } from "@/lib/data";
+  import { useCollection, useFirestore, useMemoFirebase } from "@/firebase";
+  import { collection } from "firebase/firestore";
+  import type { UserProfile } from "@/lib/types";
   
+  function formatJoinDate(timestamp: any) {
+    if (!timestamp) return 'N/A';
+    // Firebase timestamps can be objects with seconds and nanoseconds
+    if (timestamp.seconds) {
+      return new Date(timestamp.seconds * 1000).toLocaleDateString();
+    }
+    // Or they might already be Date objects
+    return new Date(timestamp).toLocaleDateString();
+  }
+
   export default function AdminCustomersPage() {
+    const firestore = useFirestore();
+    const usersQuery = useMemoFirebase(() => {
+        if (!firestore) return null;
+        return collection(firestore, "users");
+    }, [firestore]);
+
+    const { data: customers, isLoading } = useCollection<UserProfile>(usersQuery);
+
     return (
       <div className="flex-1 space-y-4 p-8 pt-6">
         <div className="flex items-center justify-between">
@@ -29,21 +51,31 @@ import {
                 <TableRow>
                   <TableHead>Name</TableHead>
                   <TableHead>Email</TableHead>
-                  <TableHead>Total Orders</TableHead>
-                  <TableHead className="text-right">Total Spent</TableHead>
                   <TableHead>Joined</TableHead>
                 </TableRow>
               </TableHeader>
               <TableBody>
-                {customers.map((customer) => (
+                {isLoading && (
+                  <TableRow>
+                    <TableCell colSpan={3} className="h-24 text-center">
+                      Loading customers...
+                    </TableCell>
+                  </TableRow>
+                )}
+                {!isLoading && customers && customers.map((customer) => (
                   <TableRow key={customer.id}>
-                    <TableCell className="font-medium">{customer.name}</TableCell>
+                    <TableCell className="font-medium">{`${customer.firstName} ${customer.lastName}`.trim()}</TableCell>
                     <TableCell>{customer.email}</TableCell>
-                    <TableCell>{customer.totalOrders}</TableCell>
-                    <TableCell className="text-right">${customer.totalSpent.toFixed(2)}</TableCell>
-                    <TableCell>{customer.joinDate}</TableCell>
+                    <TableCell>{formatJoinDate(customer.createdAt)}</TableCell>
                   </TableRow>
                 ))}
+                 {!isLoading && !customers?.length && (
+                    <TableRow>
+                        <TableCell colSpan={3} className="h-24 text-center">
+                        No customers found.
+                        </TableCell>
+                    </TableRow>
+                )}
               </TableBody>
             </Table>
           </CardContent>
@@ -51,4 +83,3 @@ import {
       </div>
     );
   }
-  
