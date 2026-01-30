@@ -1,7 +1,7 @@
 "use client";
 
 import Link from "next/link";
-import { usePathname } from "next/navigation";
+import { usePathname, useRouter } from "next/navigation";
 import {
   SidebarProvider,
   Sidebar,
@@ -29,6 +29,8 @@ import {
 } from "lucide-react";
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
 import { PlaceHolderImages } from "@/lib/placeholder-images";
+import { useAdmin } from "@/hooks/use-admin";
+import React from "react";
 
 const adminNavItems = [
   { href: "/admin", label: "Dashboard", icon: LayoutDashboard },
@@ -50,6 +52,22 @@ export default function AdminLayout({
 }) {
   const pathname = usePathname();
   const avatarImage = PlaceHolderImages.find(p => p.id === 'user-avatar-1');
+  const { isAdmin, isLoading, user } = useAdmin();
+  const router = useRouter();
+
+  React.useEffect(() => {
+    if (!isLoading && !isAdmin) {
+      router.push("/login");
+    }
+  }, [isAdmin, isLoading, router]);
+
+  if (isLoading) {
+    return <div className="flex h-screen items-center justify-center">Loading...</div>;
+  }
+  
+  if (!isAdmin) {
+    return null;
+  }
 
   return (
     <SidebarProvider>
@@ -100,11 +118,11 @@ export default function AdminLayout({
           <div className="flex items-center gap-2">
             <Avatar className="size-8">
               {avatarImage && <AvatarImage src={avatarImage.imageUrl} alt="Admin" data-ai-hint={avatarImage.imageHint} />}
-              <AvatarFallback>A</AvatarFallback>
+              <AvatarFallback>{user?.email?.charAt(0).toUpperCase()}</AvatarFallback>
             </Avatar>
             <div className="flex flex-col text-sm">
                 <span className="font-semibold">Admin User</span>
-                <span className="text-muted-foreground text-xs">admin@aurum.com</span>
+                <span className="text-muted-foreground text-xs">{user?.email}</span>
             </div>
             <Link href="/" className="ml-auto">
               <LogOut className="size-5 text-muted-foreground hover:text-foreground transition-colors"/>
