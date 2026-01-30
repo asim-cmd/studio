@@ -34,7 +34,7 @@ export default function Home() {
   const { data: bestSellers, isLoading: isLoadingBestSellers } = useCollection<Product>(bestSellersQuery);
   
   return (
-    <div className="space-y-12 md:space-y-16 lg:space-y-20">
+    <div className="space-y-12 md:space-y-16 lg:space-y-20 animate-in fade-in-0 duration-500">
       {/* Hero Section */}
       <section className="relative h-[60vh] md:h-[80vh] w-full">
         {isLoadingBanner && <Skeleton className="h-full w-full" />}
@@ -48,7 +48,7 @@ export default function Home() {
             />
         )}
         <div className="absolute inset-0 bg-black/40" />
-        <div className="relative h-full flex flex-col items-center justify-center text-center text-white p-4">
+        <div className="relative h-full flex flex-col items-center justify-center text-center text-white p-4 animate-in fade-in-0 slide-in-from-bottom-12 duration-1000">
           <h1 className="text-4xl md:text-6xl font-headline font-bold tracking-tight text-shadow-lg">
             {heroBlock?.title || "Timeless Elegance, Modern Style"}
           </h1>

@@ -3,15 +3,20 @@
 import { PageHeader } from "@/components/page-header";
 import Image from "next/image";
 import { Truck, RotateCw, ShieldCheck } from "lucide-react";
-import { PlaceHolderImages } from "@/lib/placeholder-images";
 import { Skeleton } from "@/components/ui/skeleton";
+import { useCollection, useFirestore, useMemoFirebase } from "@/firebase";
+import { collection, query, where } from "firebase/firestore";
+import type { ContentBlock } from "@/lib/types";
 
 
 function ShippingPageContent() {
-    const imageBlock = PlaceHolderImages.find(p => p.id === 'shipping-image');
+    const firestore = useFirestore();
+    const contentQuery = useMemoFirebase(() => firestore ? query(collection(firestore, 'content_blocks'), where('blockId', '==', 'shipping-image')) : null, [firestore]);
+    const { data: contentData, isLoading } = useCollection<ContentBlock>(contentQuery);
+    const imageBlock = contentData?.[0];
 
     return (
-        <div className="container mx-auto px-4 py-12">
+        <div className="container mx-auto px-4 py-12 animate-in fade-in-0 duration-700">
             <div className="grid md:grid-cols-2 gap-12 items-center">
                 <div className="space-y-8">
                     <div>
@@ -43,13 +48,12 @@ function ShippingPageContent() {
                     </div>
                 </div>
                 <div className="aspect-square w-full relative rounded-lg overflow-hidden border">
-                    {!imageBlock?.imageUrl ? <Skeleton className="w-full h-full" /> : (
+                    {isLoading || !imageBlock?.imageUrl ? <Skeleton className="w-full h-full" /> : (
                         <Image
                             src={imageBlock.imageUrl}
-                            alt={"Shipping boxes"}
+                            alt={imageBlock.altText || "Shipping boxes"}
                             fill
                             className="object-cover"
-                            data-ai-hint={imageBlock.imageHint}
                         />
                     )}
                 </div>
@@ -61,7 +65,7 @@ function ShippingPageContent() {
 export default function ShippingReturnsPage() {
   return (
     <>
-      <PageHeader title="Shipping & Returns" breadcrumbs={[{ label: "Shipping & Returns", href: "/shipping-returns" }]} />
+      <PageHeader title="Shipping &amp; Returns" breadcrumbs={[{ label: "Shipping &amp; Returns", href: "/shipping-returns" }]} />
       <ShippingPageContent />
     </>
   );

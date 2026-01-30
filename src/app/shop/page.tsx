@@ -40,7 +40,7 @@ function ProductGrid() {
 
 export default function ShopPage() {
   return (
-    <>
+    <div className="animate-in fade-in-0 duration-500">
       <PageHeader title="Shop Collection" breadcrumbs={[{ label: "Shop", href: "/shop" }]} />
       <div className="container mx-auto px-4 py-8">
         <div className="grid grid-cols-1 lg:grid-cols-4 gap-8">
@@ -52,6 +52,6 @@ export default function ShopPage() {
           <ProductGrid />
         </div>
       </div>
-    </>
+    </div>
   );
 }

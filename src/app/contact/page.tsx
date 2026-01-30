@@ -8,14 +8,19 @@ import { Textarea } from "@/components/ui/textarea";
 import { Button } from "@/components/ui/button";
 import Image from "next/image";
 import { Mail, Phone, MapPin } from "lucide-react";
-import { PlaceHolderImages } from "@/lib/placeholder-images";
 import { Skeleton } from "@/components/ui/skeleton";
+import { useCollection, useFirestore, useMemoFirebase } from "@/firebase";
+import { collection, query, where } from "firebase/firestore";
+import type { ContentBlock } from "@/lib/types";
 
 function ContactPageContent() {
-  const imageBlock = PlaceHolderImages.find(p => p.id === 'contact-image');
+  const firestore = useFirestore();
+  const contentQuery = useMemoFirebase(() => firestore ? query(collection(firestore, 'content_blocks'), where('blockId', '==', 'contact-image')) : null, [firestore]);
+  const { data: contentData, isLoading } = useCollection<ContentBlock>(contentQuery);
+  const imageBlock = contentData?.[0];
 
   return (
-    <div className="container mx-auto px-4 py-12">
+    <div className="container mx-auto px-4 py-12 animate-in fade-in-0 duration-700">
       <div className="grid md:grid-cols-2 gap-12 items-start">
         <div className="space-y-8">
           <div>
@@ -63,13 +68,12 @@ function ContactPageContent() {
           </Card>
         </div>
         <div className="aspect-square w-full relative rounded-lg overflow-hidden border">
-          {!imageBlock?.imageUrl ? <Skeleton className="w-full h-full" /> : (
+          {isLoading || !imageBlock?.imageUrl ? <Skeleton className="w-full h-full" /> : (
             <Image
               src={imageBlock.imageUrl}
-              alt={"Contact Us"}
+              alt={imageBlock.altText || "Contact Us"}
               fill
               className="object-cover"
-              data-ai-hint={imageBlock.imageHint}
             />
           )}
         </div>

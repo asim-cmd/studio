@@ -88,7 +88,7 @@ export default function ProductPage({ params }: { params: { slug: string } }) {
   }
 
   return (
-    <>
+    <div className="animate-in fade-in-0 duration-500">
       <PageHeader
         title={product.name}
         breadcrumbs={[
@@ -150,6 +150,6 @@ export default function ProductPage({ params }: { params: { slug: string } }) {
             </div>
           </div>
         )}
-    </>
+    </div>
   );
 }

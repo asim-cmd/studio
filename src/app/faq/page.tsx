@@ -3,9 +3,10 @@
 import { PageHeader } from "@/components/page-header";
 import { Accordion, AccordionContent, AccordionItem, AccordionTrigger } from "@/components/ui/accordion";
 import Image from "next/image";
-import { PlaceHolderImages } from "@/lib/placeholder-images";
 import { Skeleton } from "@/components/ui/skeleton";
-
+import { useCollection, useFirestore, useMemoFirebase } from "@/firebase";
+import { collection, query, where } from "firebase/firestore";
+import type { ContentBlock } from "@/lib/types";
 
 const faqs = [
   {
@@ -31,20 +32,22 @@ const faqs = [
 ];
 
 function FaqPageContent() {
-    const faqImage = PlaceHolderImages.find(p => p.id === 'faq-image');
+    const firestore = useFirestore();
+    const contentQuery = useMemoFirebase(() => firestore ? query(collection(firestore, 'content_blocks'), where('blockId', '==', 'faq-image')) : null, [firestore]);
+    const { data: contentData, isLoading } = useCollection<ContentBlock>(contentQuery);
+    const faqImage = contentData?.[0];
 
     return (
-        <div className="container mx-auto px-4 py-12">
+        <div className="container mx-auto px-4 py-12 animate-in fade-in-0 duration-700">
             <div className="grid md:grid-cols-2 gap-12 items-start">
                 <div className="space-y-6">
                     <div className="aspect-square w-full relative rounded-lg overflow-hidden border">
-                        {!faqImage?.imageUrl ? <Skeleton className="w-full h-full" /> : (
+                        {isLoading || !faqImage?.imageUrl ? <Skeleton className="w-full h-full" /> : (
                             <Image
                                 src={faqImage.imageUrl}
-                                alt={"Person thinking"}
+                                alt={faqImage.altText || "Person thinking"}
                                 fill
                                 className="object-cover"
-                                data-ai-hint={faqImage.imageHint}
                             />
                         )}
                     </div>
