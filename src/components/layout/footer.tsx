@@ -70,14 +70,6 @@ export function Footer() {
           <p className="text-xs text-muted-foreground">
             &copy; {new Date().getFullYear()} Aurum Online. All rights reserved.
           </p>
-          <div className="flex items-center gap-4">
-            <p className="text-xs text-muted-foreground">Payment Methods:</p>
-            <div className="flex items-center gap-2">
-                <div className="w-10 h-6 bg-gray-300 rounded-sm flex items-center justify-center text-xs">COD</div>
-                <div className="w-10 h-6 bg-gray-300 rounded-sm flex items-center justify-center text-xs">EP</div>
-                <div className="w-10 h-6 bg-gray-300 rounded-sm flex items-center justify-center text-xs">JC</div>
-            </div>
-          </div>
         </div>
       </div>
     </footer>
