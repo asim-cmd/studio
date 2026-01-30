@@ -12,10 +12,10 @@ export function useAdmin() {
     return doc(firestore, "roles_admin", user.uid);
   }, [firestore, user]);
 
-  const { data: adminRole, isLoading: isAdminRoleLoading } = useDoc(adminRoleRef);
+  const { data: adminRole, isLoading: isAdminRoleLoading, error: adminRoleError } = useDoc(adminRoleRef);
 
   const isAdmin = !!adminRole;
   const isLoading = isUserLoading || isAdminRoleLoading;
 
-  return { isAdmin, isLoading, user };
+  return { isAdmin, isLoading, user, adminRoleError };
 }
