@@ -17,16 +17,16 @@ const footerLinks = [
     title: "About Us",
     links: [
       { label: "About Us", href: "/about" },
-      { label: "Craftsmanship", href: "#" },
+      { label: "Craftsmanship", href: "/about" },
       { label: "Blog", href: "#" },
     ],
   },
   {
     title: "Support",
     links: [
-      { label: "Contact Us", href: "#" },
-      { label: "FAQ", href: "#" },
-      { label: "Shipping & Returns", href: "#" },
+      { label: "Contact Us", href: "/contact" },
+      { label: "FAQ", href: "/faq" },
+      { label: "Shipping & Returns", href: "/shipping-returns" },
     ],
   },
 ];

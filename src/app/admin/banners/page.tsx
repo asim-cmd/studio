@@ -1,4 +1,3 @@
-
 "use client";
 
 import React, { useState } from "react";
@@ -56,7 +55,7 @@ function BannerForm({ banner, onSave, onCancel }: { banner?: Banner, onSave: (da
       <DialogHeader>
         <DialogTitle>{banner ? "Edit Banner" : "Add New Banner"}</DialogTitle>
         <DialogDescription>
-          Fill in the details for the banner.
+          Provide a URL for the banner image. You can upload your image to a service like Imgur or use a service like Unsplash.
         </DialogDescription>
       </DialogHeader>
       <div className="grid gap-4 py-4">

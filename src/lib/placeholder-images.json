@@ -7,6 +7,24 @@
       "imageHint": "jewelry display"
     },
     {
+      "id": "contact-hero",
+      "description": "A stylish jewelry storefront",
+      "imageUrl": "https://images.unsplash.com/photo-1596421334414-0700c9905952?crop=entropy&cs=tinysrgb&fit=max&fm=jpg&ixid=M3w3NDE5ODJ8MHwxfHNlYXJjaHw0fHxqZXdlbHJ5JTIwc3RvcmV8ZW58MHx8fHwxNzcwMDgzNTQxfDA&ixlib=rb-4.1.0&q=80&w=1080",
+      "imageHint": "jewelry store"
+    },
+    {
+      "id": "faq-hero",
+      "description": "A person looking thoughtful",
+      "imageUrl": "https://images.unsplash.com/photo-1579389083395-4507e9d16bdd?crop=entropy&cs=tinysrgb&fit=max&fm=jpg&ixid=M3w3NDE5ODJ8MHwxfHNlYXJjaHw0fHxwZXJzb24lMjB0aGlua2luZ3xlbnwwfHx8fDE3NzAwODM1NDF8MA&ixlib=rb-4.1.0&q=80&w=1080",
+      "imageHint": "person thinking"
+    },
+    {
+      "id": "shipping-hero",
+      "description": "Well-packaged boxes ready for shipping",
+      "imageUrl": "https://images.unsplash.com/photo-1592496431122-2349e0fbc666?crop=entropy&cs=tinysrgb&fit=max&fm=jpg&ixid=M3w3NDE5ODJ8MHwxfHNlYXJjaHw1fHxwYWNrYWdpbmd8ZW58MHx8fHwxNzcwMDgzNTQxfDA&ixlib=rb-4.1.0&q=80&w=1080",
+      "imageHint": "packaging boxes"
+    },
+    {
       "id": "category-rings",
       "description": "A collection of beautiful rings",
       "imageUrl": "https://images.unsplash.com/photo-1762342010421-4ed57f368469?crop=entropy&cs=tinysrgb&fit=max&fm=jpg&ixid=M3w3NDE5ODJ8MHwxfHNlYXJjaHw5fHxyaW5ncyUyMGNvbGxlY3Rpb258ZW58MHx8fHwxNzY5Nzc2MDUwfDA&ixlib=rb-4.1.0&q=80&w=1080",
