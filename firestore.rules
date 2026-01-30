@@ -1,0 +1,210 @@
+/**
+ * Core Philosophy: This ruleset implements a dual-access security model tailored for an e-commerce platform.
+ * It strictly enforces user ownership for personal data (profiles, orders, wishlists) while granting
+ * privileged administrators, defined by a role-based lookup, the ability to manage site-wide content
+ * (products, categories, banners) and view user data for support purposes.
+ *
+ * Data Structure: User-specific data is hierarchically organized under `/users/{userId}` to leverage
+ * path-based security. Public and administrative data are stored in top-level collections to segregate
+ * security contexts and simplify access control rules.
+ *
+ * Key Security Decisions:
+ * - Admin Role Management: Administrator status is determined by the existence of a user's UID as a
+ *   document in the `/roles_admin` collection. This is a highly secure and performant pattern that
+ *   avoids slow `get()` calls to other documents for authorization checks.
+ * - Public Data: Collections like `/products`, `/categories`, and `/banners` are publicly readable to
+ *   all users (including anonymous visitors) but are writable only by administrators.
+ * - User Privacy: Users are siloed and cannot view or list each other's private data. Listing all
+ *   users is a privileged operation reserved for administrators.
+ * - Default Posture: All access is denied by default, with permissions explicitly granted.
+ *
+ * Denormalization for Authorization: The primary denormalization strategy is the `/roles_admin/{uid}`
+ * collection. This approach provides a fast, existence-based check for admin privileges (`exists()`)
+ * which is vastly superior to storing roles on user documents, as that would require extra reads
+ * in security rules.
+ *
+ * Structural Segregation: The separation of user-private data (e.g., `/users/{userId}/orders`) from
+ * public-read data (e.g., `/products`) and admin-only data (`/roles_admin`) ensures that security
+ * rules for each collection are simple, clear, and efficient, preventing complex, error-prone logic.
+ */
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+
+    // Helper Functions for Reusable Logic
+    
+    /**
+     * Checks if the user is authenticated.
+     */
+    function isSignedIn() {
+      return request.auth != null;
+    }
+    
+    /**
+     * Checks if the authenticated user's UID matches the provided userId.
+     * This is the foundation of the user ownership model.
+     */
+    function isOwner(userId) {
+      return isSignedIn() && request.auth.uid == userId;
+    }
+    
+    /**
+     * Checks if the user has administrative privileges.
+     * Admin status is granted by the existence of a document in the /roles_admin collection
+     * where the document ID is the user's UID.
+     */
+    function isAdmin() {
+      return isSignedIn() && exists(/databases/$(database)/documents/roles_admin/$(request.auth.uid));
+    }
+
+    /**
+     * @description Rules for the user profiles collection.
+     * @path /users/{userId}
+     * @allow (create) An authenticated user creating their own profile document.
+     * @allow (get) The document owner or an admin reading the profile.
+     * @deny (get) A regular user trying to read another user's profile.
+     * @deny (list) A regular user trying to list all user profiles.
+     * @principle Restricts access to a user's own data tree and allows admin oversight.
+     */
+    match /users/{userId} {
+      allow get: if isOwner(userId) || isAdmin();
+      allow list: if isAdmin();
+      allow create: if isOwner(userId);
+      allow update: if isOwner(userId) && resource != null;
+      allow delete: if isOwner(userId) && resource != null;
+    }
+
+    /**
+     * @description Rules for the user's wishlist collection.
+     * @path /users/{userId}/wishlists/{wishlistId}
+     * @allow (create) An authenticated user adding an item to their own wishlist.
+     * @allow (list) An authenticated user listing items in their own wishlist.
+     * @deny (get) A user trying to access another user's wishlist.
+     * @principle Enforces strict data ownership within a user's private subcollections.
+     */
+    match /users/{userId}/wishlists/{wishlistId} {
+      allow get, list: if isOwner(userId);
+      allow create: if isOwner(userId) && request.resource.data.userId == userId;
+      allow update: if isOwner(userId) && resource != null && request.resource.data.userId == resource.data.userId;
+      allow delete: if isOwner(userId) && resource != null;
+    }
+
+    /**
+     * @description Rules for a user's order history.
+     * @path /users/{userId}/orders/{orderId}
+     * @allow (get) The user viewing their own order or an admin viewing it for support.
+     * @allow (create) The user creating a new order for themselves.
+     * @deny (update) Any user, including the owner, modifying an order after creation.
+     * @principle Enforces ownership for creation and read, while making orders immutable for data integrity. Admins have read-only access.
+     */
+    match /users/{userId}/orders/{orderId} {
+      allow get, list: if isOwner(userId) || isAdmin();
+      allow create: if isOwner(userId) && request.resource.data.userId == userId;
+      allow update: if false; // Orders are typically immutable once created.
+      allow delete: if false; // Orders should be archived, not deleted.
+    }
+
+    /**
+     * @description Rules for items within a specific order.
+     * @path /users/{userId}/orders/{orderId}/order_items/{orderItemId}
+     * @allow (get) The parent order owner viewing their order items, or an admin.
+     * @deny (create) Any user trying to add items after the order is placed.
+     * @principle Inherits ownership from the parent document path, ensuring data privacy.
+     */
+    match /users/{userId}/orders/{orderId}/order_items/{orderItemId} {
+      allow get, list: if isOwner(userId) || isAdmin();
+      allow create: if false;
+      allow update: if false;
+      allow delete: if false;
+    }
+
+    /**
+     * @description Rules for payments associated with an order.
+     * @path /users/{userId}/orders/{orderId}/payments/{paymentId}
+     * @allow (get) The parent order owner viewing their payment details, or an admin.
+     * @deny (update) Any user modifying payment details after creation.
+     * @principle Inherits ownership from the parent document path, protecting sensitive financial data.
+     */
+    match /users/{userId}/orders/{orderId}/payments/{paymentId} {
+      allow get, list: if isOwner(userId) || isAdmin();
+      allow create: if isOwner(userId) && request.resource.data.orderId == orderId;
+      allow update: if false;
+      allow delete: if false;
+    }
+
+    /**
+     * @description Rules for the publicly readable product catalog.
+     * @path /products/{productId}
+     * @allow (get, list) Any user, including anonymous visitors, browsing the product catalog.
+     * @allow (create) An administrator adding a new product.
+     * @deny (update) A regular user attempting to change a product's price.
+     * @principle Implements a "Public Read with Admin-Only Writes" pattern for site-wide content.
+     */
+    match /products/{productId} {
+      allow get, list: if true;
+      allow create: if isAdmin();
+      allow update: if isAdmin() && resource != null;
+      allow delete: if isAdmin() && resource != null;
+    }
+
+    /**
+     * @description Rules for the publicly readable product categories.
+     * @path /categories/{categoryId}
+     * @allow (get, list) Any user, including anonymous visitors, browsing categories.
+     * @allow (create) An administrator adding a new category.
+     * @deny (delete) A regular user attempting to delete a category.
+     * @principle Implements a "Public Read with Admin-Only Writes" pattern for site-wide content.
+     */
+    match /categories/{categoryId} {
+      allow get, list: if true;
+      allow create: if isAdmin();
+      allow update: if isAdmin() && resource != null;
+      allow delete: if isAdmin() && resource != null;
+    }
+
+    /**
+     * @description Rules for the promotional banners.
+     * @path /banners/{bannerId}
+     * @allow (get, list) Any user, including anonymous visitors, viewing banners.
+     * @allow (update) An administrator changing a banner's image or link.
+     * @deny (create) A regular user attempting to add a new banner.
+     * @principle Implements a "Public Read with Admin-Only Writes" pattern for site-wide content.
+     */
+    match /banners/{bannerId} {
+      allow get, list: if true;
+      allow create: if isAdmin();
+      allow update: if isAdmin() && resource != null;
+      allow delete: if isAdmin() && resource != null;
+    }
+
+    /**
+     * @description Rules for administrator user profiles.
+     * @path /admin_users/{adminUserId}
+     * @allow (get) An admin viewing their own or another admin's profile.
+     * @allow (update) An admin updating their own profile information.
+     * @deny (get) A regular user attempting to view an admin's profile.
+     * @principle Restricts access to administrative data to only authorized admin users.
+     */
+    match /admin_users/{adminUserId} {
+      allow get, list: if isAdmin();
+      allow create: if isOwner(adminUserId) && isAdmin();
+      allow update: if isOwner(adminUserId) && resource != null;
+      allow delete: if isOwner(adminUserId) && resource != null;
+    }
+
+    /**
+     * @description Rules for the collection that defines administrator roles.
+     * @path /roles_admin/{userId}
+     * @allow (create, delete) An existing admin granting or revoking another user's admin privileges.
+     * @deny (create) A regular user trying to make themselves an admin.
+     * @deny (list) A regular user trying to discover who all the admins are.
+     * @principle Secures the role management system itself, ensuring only admins can manage roles.
+     */
+    match /roles_admin/{userId} {
+      allow get, list: if isAdmin();
+      allow create: if isAdmin();
+      allow update: if isAdmin() && resource != null;
+      allow delete: if isAdmin() && resource != null;
+    }
+  }
+}
