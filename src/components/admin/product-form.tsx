@@ -1,6 +1,6 @@
 "use client";
 
-import React from "react";
+import React, { useState } from "react";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { useForm } from "react-hook-form";
 import { z } from "zod";
@@ -27,6 +27,7 @@ import type { Product, Category } from "@/lib/types";
 import { useCollection, useFirestore, useMemoFirebase } from "@/firebase";
 import { collection } from "firebase/firestore";
 import { Skeleton } from "../ui/skeleton";
+import { ImageUpload } from "./image-upload";
 
 const formSchema = z.object({
   name: z.string().min(2, "Name must be at least 2 characters."),
@@ -37,21 +38,25 @@ const formSchema = z.object({
   categoryId: z.string().min(1, "Please select a category."),
 });
 
+type ProductFormValues = z.infer<typeof formSchema>;
+
 type ProductFormProps = {
   product?: Product;
-  onSubmit: (values: z.infer<typeof formSchema>) => void;
+  onSubmit: (values: ProductFormValues, imageFile: File | null) => void;
   isSubmitting: boolean;
 };
 
 export function ProductForm({ product, onSubmit, isSubmitting }: ProductFormProps) {
   const firestore = useFirestore();
+  const [imageFile, setImageFile] = useState<File | null>(null);
+
   const categoriesQuery = useMemoFirebase(() => {
     if (!firestore) return null;
     return collection(firestore, "categories");
   }, [firestore]);
   const { data: categories, isLoading: isLoadingCategories } = useCollection<Category>(categoriesQuery);
 
-  const form = useForm<z.infer<typeof formSchema>>({
+  const form = useForm<ProductFormValues>({
     resolver: zodResolver(formSchema),
     defaultValues: product
       ? {
@@ -72,20 +77,20 @@ export function ProductForm({ product, onSubmit, isSubmitting }: ProductFormProp
         },
   });
 
-  // Reset category if the fetched categories don't include the current one
   React.useEffect(() => {
-    if (categories && product?.categoryId && !categories.find(c => c.id === product.categoryId)) {
-      form.setValue('categoryId', '');
+    if (!product) {
+        const generatedSlug = form.getValues('name').toLowerCase().replace(/\s+/g, '-').replace(/[^a-z0-9-]/g, '');
+        form.setValue('slug', generatedSlug, { shouldValidate: true });
     }
-    if(categories && !product) {
-       form.setValue('categoryId', categories[0]?.id || "");
-    }
-  }, [categories, product, form]);
+  }, [form.watch('name'), product, form]);
 
+  const handleFormSubmit = (values: ProductFormValues) => {
+    onSubmit(values, imageFile);
+  }
 
   return (
     <Form {...form}>
-      <form onSubmit={form.handleSubmit(onSubmit)} className="space-y-8">
+      <form onSubmit={form.handleSubmit(handleFormSubmit)} className="space-y-8">
         <FormField
           control={form.control}
           name="name"
@@ -115,6 +120,9 @@ export function ProductForm({ product, onSubmit, isSubmitting }: ProductFormProp
             </FormItem>
           )}
         />
+        
+        <ImageUpload onFileSelect={setImageFile} initialImageUrl={product?.imageUrl} label="Product Image" />
+
         <FormField
           control={form.control}
           name="description"

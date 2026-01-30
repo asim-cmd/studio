@@ -1,7 +1,6 @@
 import Image from "next/image";
 import { notFound } from "next/navigation";
 import { products, categories } from "@/lib/data";
-import { PlaceHolderImages } from "@/lib/placeholder-images";
 import { PageHeader } from "@/components/page-header";
 import { Button } from "@/components/ui/button";
 import { Separator } from "@/components/ui/separator";
@@ -16,7 +15,6 @@ export default function ProductPage({ params }: { params: { slug: string } }) {
 
   const category = categories.find((c) => c.id === product.categoryId);
   const relatedProducts = products.filter(p => p.categoryId === product.categoryId && p.id !== product.id).slice(0, 4);
-  const productImage = PlaceHolderImages.find(p => p.id === product.imageIds[0]);
 
   return (
     <>
@@ -31,13 +29,12 @@ export default function ProductPage({ params }: { params: { slug: string } }) {
       <div className="container mx-auto px-4 py-8">
         <div className="grid grid-cols-1 md:grid-cols-2 gap-8 lg:gap-12">
           <div className="aspect-square w-full relative rounded-lg overflow-hidden border">
-              {productImage && (
+              {product.imageUrl && (
                   <Image
-                  src={productImage.imageUrl}
+                  src={product.imageUrl}
                   alt={product.name}
                   fill
                   className="object-cover"
-                  data-ai-hint={productImage.imageHint}
                   />
               )}
           </div>

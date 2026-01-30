@@ -21,8 +21,9 @@ import { Skeleton } from "@/components/ui/skeleton";
 export default function Home() {
   const firestore = useFirestore();
 
-  const heroBannerRef = useMemoFirebase(() => firestore ? doc(firestore, 'banners', 'homepage-hero') : null, [firestore]);
-  const {data: heroBanner, isLoading: isLoadingBanner} = useDoc<Banner>(heroBannerRef);
+  const heroBannersQuery = useMemoFirebase(() => firestore ? query(collection(firestore, 'banners'), limit(1)) : null, [firestore]);
+  const { data: heroBanners, isLoading: isLoadingBanner } = useCollection<Banner>(heroBannersQuery);
+  const heroBanner = heroBanners?.[0];
 
   const categoriesQuery = useMemoFirebase(() => firestore ? query(collection(firestore, "categories"), limit(4)) : null, [firestore]);
   const { data: categories, isLoading: isLoadingCategories } = useCollection<Category>(categoriesQuery);
@@ -48,7 +49,6 @@ export default function Home() {
               fill
               className="object-cover"
               priority
-              data-ai-hint={PlaceHolderImages.find(p => p.id === 'hero')?.imageHint}
             />
         )}
         <div className="absolute inset-0 bg-black/40" />
@@ -74,21 +74,19 @@ export default function Home() {
         <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6">
           {isLoadingCategories && Array.from({length: 4}).map((_, i) => <Skeleton key={i} className="aspect-square w-full" />)}
           {categories?.map((category) => {
-            const categoryImage = PlaceHolderImages.find(p => p.id === category.imageId);
             return (
               <Link href={`/shop?category=${category.slug}`} key={category.id}>
                 <Card className="overflow-hidden group transition-transform duration-300 ease-in-out hover:scale-105 hover:shadow-xl">
                   <CardContent className="p-0 relative">
                     <div className="aspect-square w-full relative">
-                      {categoryImage && (
+                      {category.imageUrl ? (
                         <Image
-                          src={categoryImage.imageUrl}
+                          src={category.imageUrl}
                           alt={category.name}
                           fill
                           className="object-cover"
-                          data-ai-hint={categoryImage.imageHint}
                         />
-                      )}
+                      ) : <Skeleton className="w-full h-full" />}
                       <div className="absolute inset-0 bg-black/20 group-hover:bg-black/10 transition-colors" />
                     </div>
                     <div className="absolute bottom-0 left-0 w-full p-4 bg-gradient-to-t from-black/60 to-transparent">

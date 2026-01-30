@@ -6,8 +6,8 @@ import { Input } from "@/components/ui/input";
 import { Separator } from "@/components/ui/separator";
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
 import { products } from "@/lib/data";
-import { PlaceHolderImages } from "@/lib/placeholder-images";
 import { Minus, Plus, Trash2 } from "lucide-react";
+import { Skeleton } from "@/components/ui/skeleton";
 
 export default function CartPage() {
   const cartItems = products.slice(0, 3); // Mock cart items
@@ -33,12 +33,11 @@ export default function CartPage() {
               </TableHeader>
               <TableBody>
                 {cartItems.map(item => {
-                  const productImage = PlaceHolderImages.find(p => p.id === item.imageIds[0]);
                   return (
                     <TableRow key={item.id}>
                       <TableCell>
                         <div className="aspect-square w-20 h-20 relative rounded-md overflow-hidden">
-                           {productImage && <Image src={productImage.imageUrl} alt={item.name} fill className="object-cover" data-ai-hint={productImage.imageHint} />}
+                           {item.imageUrl ? <Image src={item.imageUrl} alt={item.name} fill className="object-cover" /> : <Skeleton className="w-full h-full" />}
                         </div>
                       </TableCell>
                       <TableCell className="font-medium">

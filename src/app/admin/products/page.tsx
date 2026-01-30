@@ -4,6 +4,8 @@ import { Button } from "@/components/ui/button";
 import {
   Card,
   CardContent,
+  CardHeader,
+  CardTitle,
 } from "@/components/ui/card";
 import {
   Table,
@@ -17,12 +19,12 @@ import { Badge } from "@/components/ui/badge";
 import { MoreHorizontal, PlusCircle } from "lucide-react";
 import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuLabel, DropdownMenuTrigger } from "@/components/ui/dropdown-menu";
 import Image from "next/image";
-import { PlaceHolderImages } from "@/lib/placeholder-images";
 import { useCollection, useFirestore, useMemoFirebase, deleteDocumentNonBlocking } from "@/firebase";
 import { collection, doc } from "firebase/firestore";
 import type { Product, Category } from "@/lib/types";
 import Link from "next/link";
 import { useToast } from "@/hooks/use-toast";
+import { Skeleton } from "@/components/ui/skeleton";
 
 export default function AdminProductsPage() {
   const firestore = useFirestore();
@@ -69,7 +71,10 @@ export default function AdminProductsPage() {
       </div>
 
       <Card>
-        <CardContent className="pt-6">
+        <CardHeader>
+            <CardTitle>All Products</CardTitle>
+        </CardHeader>
+        <CardContent>
           <Table>
             <TableHeader>
               <TableRow>
@@ -86,21 +91,28 @@ export default function AdminProductsPage() {
               </TableRow>
             </TableHeader>
             <TableBody>
-              {isLoading && <TableRow><TableCell colSpan={6} className="text-center">Loading products...</TableCell></TableRow>}
+              {isLoading && Array.from({length: 5}).map((_, i) => (
+                <TableRow key={i}>
+                    <TableCell><Skeleton className="w-16 h-16 rounded-md"/></TableCell>
+                    <TableCell><Skeleton className="h-4 w-40"/></TableCell>
+                    <TableCell><Skeleton className="h-6 w-24 rounded-full"/></TableCell>
+                    <TableCell><Skeleton className="h-4 w-12"/></TableCell>
+                    <TableCell><Skeleton className="h-4 w-16"/></TableCell>
+                    <TableCell><Skeleton className="h-8 w-8"/></TableCell>
+                </TableRow>
+              ))}
               {!isLoading && products?.map((product) => {
-                const productImage = PlaceHolderImages.find(p => p.id === (product.imageIds && product.imageIds[0]));
                 const category = categories?.find(c => c.id === product.categoryId);
                 return (
                   <TableRow key={product.id}>
                     <TableCell className="hidden sm:table-cell">
-                      {productImage ? <Image
+                      {product.imageUrl ? <Image
                         alt={product.name}
                         className="aspect-square rounded-md object-cover"
                         height="64"
-                        src={productImage.imageUrl}
+                        src={product.imageUrl}
                         width="64"
-                        data-ai-hint={productImage.imageHint}
-                      /> : <div className="aspect-square rounded-md bg-muted w-16 h-16" />}
+                      /> : <Skeleton className="aspect-square rounded-md bg-muted w-16 h-16" />}
                     </TableCell>
                     <TableCell className="font-medium">{product.name}</TableCell>
                     <TableCell>

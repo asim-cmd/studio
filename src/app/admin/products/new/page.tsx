@@ -3,8 +3,9 @@
 import { useState } from "react";
 import { useRouter } from "next/navigation";
 import { z } from "zod";
-import { collection, serverTimestamp } from "firebase/firestore";
-import { useFirestore, addDocumentNonBlocking } from "@/firebase";
+import { collection, serverTimestamp, addDoc } from "firebase/firestore";
+import { ref, uploadBytes, getDownloadURL } from "firebase/storage";
+import { useFirestore, useStorage } from "@/firebase";
 import { useToast } from "@/hooks/use-toast";
 import { Card, CardContent } from "@/components/ui/card";
 import { ProductForm } from "@/components/admin/product-form";
@@ -18,21 +19,39 @@ const formSchema = z.object({
   categoryId: z.string().min(1),
 });
 
+type FormValues = z.infer<typeof formSchema>;
+
 export default function NewProductPage() {
   const firestore = useFirestore();
+  const storage = useStorage();
   const router = useRouter();
   const { toast } = useToast();
   const [isSubmitting, setIsSubmitting] = useState(false);
 
-  const onSubmit = async (values: z.infer<typeof formSchema>) => {
-    if (!firestore) return;
+  const onSubmit = async (values: FormValues, imageFile: File | null) => {
+    if (!firestore || !storage) return;
+    if (!imageFile) {
+        toast({
+            variant: "destructive",
+            title: "Image is required",
+            description: "Please upload a product image."
+        });
+        return;
+    }
     setIsSubmitting(true);
     
     try {
+      // 1. Upload image to Firebase Storage
+      const filePath = `products/${Date.now()}_${imageFile.name}`;
+      const storageRef = ref(storage, filePath);
+      await uploadBytes(storageRef, imageFile);
+      const imageUrl = await getDownloadURL(storageRef);
+
+      // 2. Add product to Firestore
       const productsCollection = collection(firestore, "products");
-      addDocumentNonBlocking(productsCollection, {
+      await addDoc(productsCollection, {
         ...values,
-        imageIds: ['product-1'], // Mock image
+        imageUrl,
         sold: 0,
         createdAt: serverTimestamp(),
       });

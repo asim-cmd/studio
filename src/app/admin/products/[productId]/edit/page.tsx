@@ -3,8 +3,9 @@
 import { useState } from "react";
 import { useRouter } from "next/navigation";
 import { z } from "zod";
-import { doc } from "firebase/firestore";
-import { useFirestore, useDoc, updateDocumentNonBlocking, useMemoFirebase } from "@/firebase";
+import { doc, setDoc } from "firebase/firestore";
+import { ref, uploadBytes, getDownloadURL } from "firebase/storage";
+import { useFirestore, useDoc, useMemoFirebase, useStorage } from "@/firebase";
 import { useToast } from "@/hooks/use-toast";
 import { Card, CardContent } from "@/components/ui/card";
 import { ProductForm } from "@/components/admin/product-form";
@@ -20,8 +21,11 @@ const formSchema = z.object({
   categoryId: z.string().min(1),
 });
 
+type FormValues = z.infer<typeof formSchema>;
+
 export default function EditProductPage({ params }: { params: { productId: string } }) {
   const firestore = useFirestore();
+  const storage = useStorage();
   const router = useRouter();
   const { toast } = useToast();
   const [isSubmitting, setIsSubmitting] = useState(false);
@@ -33,13 +37,25 @@ export default function EditProductPage({ params }: { params: { productId: strin
   
   const { data: product, isLoading } = useDoc<Product>(productRef);
 
-  const onSubmit = async (values: z.infer<typeof formSchema>) => {
-    if (!firestore || !product) return;
+  const onSubmit = async (values: FormValues, imageFile: File | null) => {
+    if (!firestore || !product || !storage) return;
     setIsSubmitting(true);
     
     try {
+      let imageUrl = product.imageUrl;
+      // If a new image is provided, upload it and get the new URL
+      if (imageFile) {
+        const filePath = `products/${Date.now()}_${imageFile.name}`;
+        const storageRef = ref(storage, filePath);
+        await uploadBytes(storageRef, imageFile);
+        imageUrl = await getDownloadURL(storageRef);
+      }
+
       const docRef = doc(firestore, 'products', product.id);
-      updateDocumentNonBlocking(docRef, values);
+      await setDoc(docRef, {
+        ...values,
+        imageUrl,
+      }, { merge: true });
 
       toast({
         title: "Product Updated",

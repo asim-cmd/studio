@@ -1,13 +1,13 @@
 "use client";
 
 import React, { useState } from "react";
-import { collection, doc } from "firebase/firestore";
-import { useFirestore, useCollection, useMemoFirebase, addDocumentNonBlocking, updateDocumentNonBlocking, deleteDocumentNonBlocking } from "@/firebase";
+import { collection, doc, addDoc, setDoc, deleteDoc } from "firebase/firestore";
+import { ref, uploadBytes, getDownloadURL } from "firebase/storage";
+import { useFirestore, useCollection, useMemoFirebase, useStorage } from "@/firebase";
 import { Button } from "@/components/ui/button";
 import {
   Card,
   CardContent,
-  CardDescription,
   CardHeader,
   CardTitle,
 } from "@/components/ui/card";
@@ -35,34 +35,34 @@ import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuLabel,
 import type { Banner } from "@/lib/types";
 import { useToast } from "@/hooks/use-toast";
 import Image from "next/image";
-import { PlaceHolderImages } from "@/lib/placeholder-images";
 import { Skeleton } from "@/components/ui/skeleton";
+import { ImageUpload } from "@/components/admin/image-upload";
 
-function BannerForm({ banner, onSave, onCancel }: { banner?: Banner, onSave: (data: Partial<Banner>) => void, onCancel: () => void }) {
-  const [imageUrl, setImageUrl] = useState(banner?.imageUrl || "");
+
+function BannerForm({ banner, onSave, onCancel, isSaving }: { banner?: Banner, onSave: (data: Omit<Banner, 'id' | 'imageUrl'>, imageFile: File | null) => void, onCancel: () => void, isSaving: boolean }) {
   const [altText, setAltText] = useState(banner?.altText || "");
   const [linkUrl, setLinkUrl] = useState(banner?.linkUrl || "");
+  const [imageFile, setImageFile] = useState<File | null>(null);
 
   const handleSubmit = (e: React.FormEvent) => {
     e.preventDefault();
-    onSave({ imageUrl, altText, linkUrl });
+    onSave({ altText, linkUrl }, imageFile);
   };
   
-  const imageHint = PlaceHolderImages.find(p => p.id === 'hero')?.imageHint;
-
   return (
     <form onSubmit={handleSubmit}>
       <DialogHeader>
         <DialogTitle>{banner ? "Edit Banner" : "Add New Banner"}</DialogTitle>
         <DialogDescription>
-          Provide a URL for the banner image. You can upload your image to a service like Imgur or use a service like Unsplash.
+          Upload an image and provide the banner details.
         </DialogDescription>
       </DialogHeader>
       <div className="grid gap-4 py-4">
-        <div className="grid grid-cols-4 items-center gap-4">
-          <Label htmlFor="imageUrl" className="text-right">Image URL</Label>
-          <Input id="imageUrl" value={imageUrl} onChange={(e) => setImageUrl(e.target.value)} className="col-span-3" placeholder="https://images.unsplash.com/..."/>
-        </div>
+        <ImageUpload 
+          onFileSelect={setImageFile}
+          initialImageUrl={banner?.imageUrl}
+          label="Banner Image"
+        />
         <div className="grid grid-cols-4 items-center gap-4">
           <Label htmlFor="altText" className="text-right">Alt Text</Label>
           <Input id="altText" value={altText} onChange={(e) => setAltText(e.target.value)} className="col-span-3" placeholder="Descriptive text for the image"/>
@@ -71,24 +71,10 @@ function BannerForm({ banner, onSave, onCancel }: { banner?: Banner, onSave: (da
           <Label htmlFor="linkUrl" className="text-right">Link URL</Label>
           <Input id="linkUrl" value={linkUrl} onChange={(e) => setLinkUrl(e.target.value)} className="col-span-3" placeholder="/shop/new-arrivals"/>
         </div>
-        {imageUrl && (
-            <div className="col-span-4">
-                <Label>Preview</Label>
-                <div className="mt-2 aspect-video w-full relative rounded-md overflow-hidden border">
-                    <Image
-                    src={imageUrl}
-                    alt={altText || "Banner preview"}
-                    fill
-                    className="object-cover"
-                    data-ai-hint={imageHint}
-                    />
-                </div>
-            </div>
-        )}
       </div>
       <DialogFooter>
-        <Button type="button" variant="outline" onClick={onCancel}>Cancel</Button>
-        <Button type="submit">Save Banner</Button>
+        <Button type="button" variant="outline" onClick={onCancel} disabled={isSaving}>Cancel</Button>
+        <Button type="submit" disabled={isSaving}>{isSaving ? 'Saving...' : 'Save Banner'}</Button>
       </DialogFooter>
     </form>
   );
@@ -97,8 +83,10 @@ function BannerForm({ banner, onSave, onCancel }: { banner?: Banner, onSave: (da
 
 export default function AdminBannersPage() {
   const firestore = useFirestore();
+  const storage = useStorage();
   const { toast } = useToast();
   const [isDialogOpen, setIsDialogOpen] = useState(false);
+  const [isSaving, setIsSaving] = useState(false);
   const [editingBanner, setEditingBanner] = useState<Banner | undefined>(undefined);
 
   const bannersQuery = useMemoFirebase(() => {
@@ -108,37 +96,62 @@ export default function AdminBannersPage() {
 
   const { data: banners, isLoading } = useCollection<Banner>(bannersQuery);
 
-  const handleSave = (data: Partial<Banner>) => {
-    if (!firestore) return;
+  const handleSave = async (data: Omit<Banner, 'id' | 'imageUrl'>, imageFile: File | null) => {
+    if (!firestore || !storage) return;
     
-    if (editingBanner) {
-      // Update
-      const docRef = doc(firestore, "banners", editingBanner.id);
-      updateDocumentNonBlocking(docRef, data);
-      toast({ title: "Banner updated" });
-    } else {
-      // Create
-      const collectionRef = collection(firestore, "banners");
-      // For create, we also need an ID if we're not using Firestore's auto-ID.
-      // For simplicity, we'll use a user-provided ID or slug as the ID.
-      // Let's assume we need an ID for new banners.
-      const id = data.altText?.toLowerCase().replace(/\s+/g, '-') || `banner-${Date.now()}`;
-      const docRef = doc(firestore, 'banners', id);
-      addDocumentNonBlocking(collectionRef, data);
-      toast({ title: "Banner created" });
+    setIsSaving(true);
+    try {
+      let imageUrl = editingBanner?.imageUrl || "";
+
+      if (imageFile) {
+        const filePath = `banners/${Date.now()}_${imageFile.name}`;
+        const storageRef = ref(storage, filePath);
+        await uploadBytes(storageRef, imageFile);
+        imageUrl = await getDownloadURL(storageRef);
+      }
+
+      if (!imageUrl) {
+        toast({ variant: "destructive", title: "Image is required" });
+        setIsSaving(false);
+        return;
+      }
+      
+      const bannerData = { ...data, imageUrl };
+
+      if (editingBanner) {
+        // Update
+        const docRef = doc(firestore, "banners", editingBanner.id);
+        await setDoc(docRef, bannerData, { merge: true });
+        toast({ title: "Banner updated" });
+      } else {
+        // Create
+        const collectionRef = collection(firestore, "banners");
+        await addDoc(collectionRef, bannerData);
+        toast({ title: "Banner created" });
+      }
+      closeDialog();
+    } catch (error) {
+      console.error("Failed to save banner:", error);
+      toast({ variant: "destructive", title: "An error occurred", description: "Could not save the banner."})
+    } finally {
+      setIsSaving(false);
     }
-    closeDialog();
   };
   
-  const handleDelete = (bannerId: string) => {
+  const handleDelete = async (bannerId: string) => {
     if (!firestore) return;
     if (confirm("Are you sure you want to delete this banner?")) {
-      const docRef = doc(firestore, 'banners', bannerId);
-      deleteDocumentNonBlocking(docRef);
-      toast({
-        title: "Banner Deleted",
-        description: "The banner has been successfully deleted.",
-      });
+      try {
+        const docRef = doc(firestore, 'banners', bannerId);
+        await deleteDoc(docRef);
+        toast({
+          title: "Banner Deleted",
+          description: "The banner has been successfully deleted.",
+        });
+      } catch (error) {
+        console.error("Failed to delete banner:", error);
+        toast({ variant: "destructive", title: "An error occurred", description: "Could not delete the banner."})
+      }
     }
   };
 
@@ -166,13 +179,16 @@ export default function AdminBannersPage() {
             </Button>
           </DialogTrigger>
           <DialogContent>
-            <BannerForm banner={editingBanner} onSave={handleSave} onCancel={closeDialog} />
+            <BannerForm banner={editingBanner} onSave={handleSave} onCancel={closeDialog} isSaving={isSaving} />
           </DialogContent>
         </Dialog>
       </div>
 
       <Card>
-        <CardContent className="pt-6">
+        <CardHeader>
+            <CardTitle>Banners</CardTitle>
+        </CardHeader>
+        <CardContent>
           <Table>
             <TableHeader>
               <TableRow>

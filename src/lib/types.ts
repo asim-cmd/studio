@@ -5,7 +5,7 @@ export type Category = {
   id: string;
   name: string;
   slug: string;
-  imageId: string;
+  imageUrl: string;
 };
 
 export type Product = {
@@ -16,7 +16,7 @@ export type Product = {
   price: number;
   stock: number;
   categoryId: string;
-  imageIds: string[];
+  imageUrl: string;
   sold?: number;
   createdAt: Timestamp;
 };

@@ -76,12 +76,9 @@
           "type": "number",
           "description": "Number of items in stock."
         },
-        "imageIds": {
-          "type": "array",
-          "description": "Array of placeholder image IDs.",
-          "items": {
-            "type": "string"
-          }
+        "imageUrl": {
+          "type": "string",
+          "description": "URL of the primary product image."
         },
         "sold": {
           "type": "number",
@@ -105,7 +102,7 @@
         "price",
         "stock",
         "categoryId",
-        "imageIds",
+        "imageUrl",
         "createdAt"
       ]
     },
@@ -127,16 +124,16 @@
           "type": "string",
           "description": "URL-friendly identifier for the category."
         },
-        "imageId": {
+        "imageUrl": {
           "type": "string",
-          "description": "ID of the placeholder image for the category."
+          "description": "URL of the category image."
         }
       },
       "required": [
         "id",
         "name",
         "slug",
-        "imageId"
+        "imageUrl"
       ]
     },
     "Order": {
