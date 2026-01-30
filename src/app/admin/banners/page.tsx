@@ -165,7 +165,7 @@ export default function AdminContentBlocksPage() {
       <div className="flex items-center justify-between">
         <div>
           <h2 className="text-3xl font-bold tracking-tight font-headline">Page Content Management</h2>
-          <p className="text-muted-foreground">Update content across your website.</p>
+          <p className="text-muted-foreground">Update content (text and images) across your website's main pages.</p>
         </div>
         <Dialog open={isDialogOpen} onOpenChange={setIsDialogOpen}>
           <DialogTrigger asChild>
