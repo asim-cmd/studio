@@ -10,7 +10,7 @@ import { useAuth, useFirestore, setDocumentNonBlocking } from "@/firebase";
 import { useRouter } from "next/navigation";
 import { useToast } from "@/hooks/use-toast";
 import { createUserWithEmailAndPassword } from "firebase/auth";
-import { doc, serverTimestamp, collection, getDocs, query, limit } from "firebase/firestore";
+import { doc, serverTimestamp } from "firebase/firestore";
 
 export default function RegisterPage() {
   const [name, setName] = useState("");
@@ -36,11 +36,6 @@ export default function RegisterPage() {
         return;
     }
     try {
-      // Check if this will be the first user, to make them an admin.
-      const adminRolesQuery = query(collection(firestore, "roles_admin"), limit(1));
-      const adminRolesSnapshot = await getDocs(adminRolesQuery);
-      const isFirstUser = adminRolesSnapshot.empty;
-
       const userCredential = await createUserWithEmailAndPassword(auth, email, password);
       const user = userCredential.user;
 
@@ -58,19 +53,10 @@ export default function RegisterPage() {
       
       setDocumentNonBlocking(userDocRef, userData, { merge: true });
       
-      if (isFirstUser) {
-        const adminRoleDocRef = doc(firestore, "roles_admin", user.uid);
-        setDocumentNonBlocking(adminRoleDocRef, { createdAt: serverTimestamp() }, { merge: true });
-        toast({
-          title: "Admin Account Created",
-          description: "You have been registered as the first user and granted admin privileges.",
-        });
-      } else {
-        toast({
-          title: "Account Created",
-          description: "You have been successfully registered.",
-        });
-      }
+      toast({
+        title: "Account Created",
+        description: "You have been successfully registered. Please follow the manual steps to grant admin privileges if this is the first account.",
+      });
 
       router.push("/account");
     } catch (err: any) {
