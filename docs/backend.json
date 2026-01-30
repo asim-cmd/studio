@@ -291,34 +291,49 @@
         "email"
       ]
     },
-    "Banner": {
+    "ContentBlock": {
       "$schema": "http://json-schema.org/draft-07/schema#",
-      "title": "Banner",
+      "title": "Content Block",
       "type": "object",
-      "description": "Represents a banner image displayed on the Aurum Online platform.",
+      "description": "Represents a manageable piece of content (text, images) for use across the site.",
       "properties": {
         "id": {
           "type": "string",
-          "description": "Unique identifier for the banner entity."
+          "description": "Unique identifier for the content block."
+        },
+        "blockId": {
+          "type": "string",
+          "description": "A unique, code-friendly identifier (e.g., 'homepage-hero', 'about-story')."
+        },
+        "title": {
+          "type": "string",
+          "description": "The main heading or title for the block."
+        },
+        "subtitle": {
+          "type": "string",
+          "description": "A secondary heading or subtitle."
+        },
+        "bodyText": {
+          "type": "string",
+          "description": "The main text content for the block."
         },
         "imageUrl": {
           "type": "string",
-          "description": "URL of the banner image.",
+          "description": "URL of an associated image.",
           "format": "uri"
         },
         "altText": {
           "type": "string",
-          "description": "Alternative text for the banner image."
+          "description": "Alternative text for the image."
         },
         "linkUrl": {
           "type": "string",
-          "description": "URL the banner links to."
+          "description": "A URL that the block can link to (e.g., for a button)."
         }
       },
       "required": [
         "id",
-        "imageUrl",
-        "altText"
+        "blockId"
       ]
     },
     "Wishlist": {
@@ -488,17 +503,17 @@
         }
       },
       {
-        "path": "/banners/{bannerId}",
+        "path": "/content_blocks/{contentBlockId}",
         "definition": {
-          "entityName": "Banner",
+          "entityName": "ContentBlock",
           "schema": {
-            "$ref": "#/backend/entities/Banner"
+            "$ref": "#/backend/entities/ContentBlock"
           },
-          "description": "Stores banner images for the platform. Accessible and modifiable by admins only.",
+          "description": "Stores manageable content blocks for the platform. Accessible by all, modifiable by admins.",
           "params": [
             {
-              "name": "bannerId",
-              "description": "The unique identifier of the banner."
+              "name": "contentBlockId",
+              "description": "The unique identifier of the content block."
             }
           ]
         }
@@ -540,6 +555,6 @@
         }
       }
     ],
-    "reasoning": "The Firestore data structure is designed to support the Aurum Online e-commerce platform, focusing on security, scalability, and ease of management. The structure emphasizes Authorization Independence through denormalization where required, ensuring security rules can be atomic and efficient. It leverages Structural Segregation to maintain a homogeneous security posture within collections. Access Modeling is implemented using path-based ownership for user-specific data and membership maps for collaborative data where applicable.\\n\\nSpecifically, the design incorporates the following:\\n\\n*   **User Data:** User profiles are stored in `/users/{userId}`. Wishlist references are kept within the user document itself.\\n*   **Admin Data**: Admin users are stored in the `/admin_users/{adminUserId}` collection. Admin privileges are granted based on the existence of a document within the `/roles_admin/{uid}` collection, facilitating simpler and more robust security rules based solely on `request.auth.uid`.\\n*   **Product and Category Data:** Products and categories are stored in top-level collections (`/products` and `/categories`) due to the lack of clear ownership by users. These collections are designed to be globally readable and editable only by administrators. The `categoryId` in the `/products/{productId}` path allows for simple filtering/indexing of products by category.\\n*   **Orders and Related Data:** Orders are stored within the `/users/{userId}/orders/{orderId}` path, creating a clear ownership hierarchy. Order items and payments are stored as subcollections under orders (`/users/{userId}/orders/{orderId}/order_items/{orderItemId}` and `/users/{userId}/orders/{orderId}/payments/{paymentId}`).\\n*   **Banners:** Banners are stored in a top-level collection (`/banners`). These are designed to be edited by admins only.\\n\\n**Authorization Independence (CRITICAL):** The structure avoids hierarchical authorization dependencies (`get()`). The presence of `/roles_admin/{uid}` is the sole determinant of admin privileges.\\n\\n**QAPs (Rules are not Filters):** The structure supports secure `list` operations. For example, listing orders is secured by the path `/users/{userId}/orders/{orderId}`, which inherently restricts access to orders belonging to the authenticated user. Admin access to all orders would be granted at the root level of users collection with read access.\\n\\nThis design prioritizes clarity, security, and maintainability while adhering to the core design principles and strategy mandates."
+    "reasoning": "The Firestore data structure is designed to support the Aurum Online e-commerce platform, focusing on security, scalability, and ease of management. The structure emphasizes Authorization Independence through denormalization where required, ensuring security rules can be atomic and efficient. It leverages Structural Segregation to maintain a homogeneous security posture within collections. Access Modeling is implemented using path-based ownership for user-specific data and membership maps for collaborative data where applicable.\\n\\nSpecifically, the design incorporates the following:\\n\\n*   **User Data:** User profiles are stored in `/users/{userId}`. Wishlist references are kept within the user document itself.\\n*   **Admin Data**: Admin users are stored in the `/admin_users/{adminUserId}` collection. Admin privileges are granted based on the existence of a document within the `/roles_admin/{uid}` collection, facilitating simpler and more robust security rules based solely on `request.auth.uid`.\\n*   **Product and Category Data:** Products and categories are stored in top-level collections (`/products` and `/categories`) due to the lack of clear ownership by users. These collections are designed to be globally readable and editable only by administrators. The `categoryId` in the `/products/{productId}` path allows for simple filtering/indexing of products by category.\\n*   **Orders and Related Data:** Orders are stored within the `/users/{userId}/orders/{orderId}` path, creating a clear ownership hierarchy. Order items and payments are stored as subcollections under orders (`/users/{userId}/orders/{orderId}/order_items/{orderItemId}` and `/users/{userId}/orders/{orderId}/payments/{paymentId}`).\\n*   **Content Blocks:** Generic content for static pages is stored in `/content_blocks`. These are designed to be edited by admins only and read by everyone, allowing for a dynamic website without changing code.\\n\\n**Authorization Independence (CRITICAL):** The structure avoids hierarchical authorization dependencies (`get()`). The presence of `/roles_admin/{uid}` is the sole determinant of admin privileges.\\n\\n**QAPs (Rules are not Filters):** The structure supports secure `list` operations. For example, listing orders is secured by the path `/users/{userId}/orders/{orderId}`, which inherently restricts access to orders belonging to the authenticated user. Admin access to all orders would be granted at the root level of users collection with read access.\\n\\nThis design prioritizes clarity, security, and maintainability while adhering to the core design principles and strategy mandates."
   }
 }

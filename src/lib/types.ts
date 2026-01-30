@@ -58,9 +58,13 @@ export type Customer = {
   joinDate: string;
 };
 
-export type Banner = {
+export type ContentBlock = {
   id: string;
-  imageUrl: string;
-  altText: string;
+  blockId: string;
+  title?: string;
+  subtitle?: string;
+  bodyText?: string;
+  imageUrl?: string;
+  altText?: string;
   linkUrl?: string;
 };

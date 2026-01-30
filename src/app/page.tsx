@@ -12,18 +12,17 @@ import {
   CarouselPrevious,
 } from "@/components/ui/carousel";
 import { ProductCard } from "@/components/product-card";
-import { PlaceHolderImages } from "@/lib/placeholder-images";
-import { useCollection, useDoc, useFirestore, useMemoFirebase } from "@/firebase";
-import { collection, doc, limit, orderBy, query } from "firebase/firestore";
-import type { Product, Category, Banner } from "@/lib/types";
+import { useCollection, useFirestore, useMemoFirebase } from "@/firebase";
+import { collection, query, where, limit, orderBy } from "firebase/firestore";
+import type { Product, Category, ContentBlock } from "@/lib/types";
 import { Skeleton } from "@/components/ui/skeleton";
 
 export default function Home() {
   const firestore = useFirestore();
 
-  const heroBannersQuery = useMemoFirebase(() => firestore ? query(collection(firestore, 'banners'), limit(1)) : null, [firestore]);
-  const { data: heroBanners, isLoading: isLoadingBanner } = useCollection<Banner>(heroBannersQuery);
-  const heroBanner = heroBanners?.[0];
+  const heroContentQuery = useMemoFirebase(() => firestore ? query(collection(firestore, 'content_blocks'), where('blockId', '==', 'homepage-hero'), limit(1)) : null, [firestore]);
+  const { data: heroContent, isLoading: isLoadingBanner } = useCollection<ContentBlock>(heroContentQuery);
+  const heroBlock = heroContent?.[0];
 
   const categoriesQuery = useMemoFirebase(() => firestore ? query(collection(firestore, "categories"), limit(4)) : null, [firestore]);
   const { data: categories, isLoading: isLoadingCategories } = useCollection<Category>(categoriesQuery);
@@ -34,18 +33,15 @@ export default function Home() {
   const bestSellersQuery = useMemoFirebase(() => firestore ? query(collection(firestore, "products"), orderBy("sold", "desc"), limit(4)) : null, [firestore]);
   const { data: bestSellers, isLoading: isLoadingBestSellers } = useCollection<Product>(bestSellersQuery);
   
-  const heroImage = heroBanner || PlaceHolderImages.find(p => p.id === 'hero');
-  const isLoading = isLoadingBanner || isLoadingCategories || isLoadingNewArrivals || isLoadingBestSellers;
-
   return (
     <div className="space-y-12 md:space-y-16 lg:space-y-20">
       {/* Hero Section */}
       <section className="relative h-[60vh] md:h-[80vh] w-full">
         {isLoadingBanner && <Skeleton className="h-full w-full" />}
-        {!isLoadingBanner && heroImage && (
+        {!isLoadingBanner && heroBlock?.imageUrl && (
             <Image
-              src={heroImage.imageUrl}
-              alt={heroImage.altText || "Hero background"}
+              src={heroBlock.imageUrl}
+              alt={heroBlock.altText || "Hero background"}
               fill
               className="object-cover"
               priority
@@ -54,13 +50,13 @@ export default function Home() {
         <div className="absolute inset-0 bg-black/40" />
         <div className="relative h-full flex flex-col items-center justify-center text-center text-white p-4">
           <h1 className="text-4xl md:text-6xl font-headline font-bold tracking-tight text-shadow-lg">
-            Timeless Elegance, Modern Style
+            {heroBlock?.title || "Timeless Elegance, Modern Style"}
           </h1>
           <p className="mt-4 max-w-2xl text-lg md:text-xl">
-            Discover our exclusive collection of handcrafted jewelry, designed to make every moment shine.
+            {heroBlock?.subtitle || "Discover our exclusive collection of handcrafted jewelry, designed to make every moment shine."}
           </p>
           <Button asChild size="lg" className="mt-8 font-bold">
-            <Link href={heroBanner?.linkUrl || "/shop"}>Shop Collection</Link>
+            <Link href={heroBlock?.linkUrl || "/shop"}>Shop Collection</Link>
           </Button>
         </div>
       </section>

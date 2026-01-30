@@ -22,10 +22,10 @@ import {
   Package,
   Users,
   Wallet,
-  Image as ImageIcon,
   LogOut,
   FolderKanban,
   Terminal,
+  FileText,
 } from "lucide-react";
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
 import { PlaceHolderImages } from "@/lib/placeholder-images";
@@ -45,7 +45,7 @@ const adminNavItems = [
 
 const settingsNavItems = [
   { href: "/admin/settings", label: "Payment Settings", icon: Wallet },
-  { href: "/admin/banners", label: "Banners", icon: ImageIcon },
+  { href: "/admin/banners", label: "Page Content", icon: FileText },
 ];
 
 export default function AdminLayout({

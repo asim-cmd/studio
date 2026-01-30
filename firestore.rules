@@ -13,7 +13,7 @@
  * - Admin Role Management: Administrator status is determined by the existence of a user's UID as a
  *   document in the `/roles_admin` collection. This is a highly secure and performant pattern that
  *   avoids slow `get()` calls to other documents for authorization checks.
- * - Public Data: Collections like `/products`, `/categories`, and `/banners` are publicly readable to
+ * - Public Data: Collections like `/products`, `/categories`, and `/content_blocks` are publicly readable to
  *   all users (including anonymous visitors) but are writable only by administrators.
  * - User Privacy: Users are siloed and cannot view or list each other's private data. Listing all
  *   users is a privileged operation reserved for administrators.
@@ -170,14 +170,13 @@ service cloud.firestore {
     }
 
     /**
-     * @description Rules for the promotional banners.
-     * @path /banners/{bannerId}
-     * @allow (get, list) Any user, including anonymous visitors, viewing banners.
-     * @allow (update) An administrator changing a banner's image or link.
-     * @deny (create) A regular user attempting to add a new banner.
+     * @description Rules for manageable page content.
+     * @path /content_blocks/{contentBlockId}
+     * @allow (get, list) Any user, including anonymous visitors, viewing content.
+     * @allow (update) An administrator changing content.
      * @principle Implements a "Public Read with Admin-Only Writes" pattern for site-wide content.
      */
-    match /banners/{bannerId} {
+    match /content_blocks/{contentBlockId} {
       allow get, list: if true;
       allow create: if isAdmin();
       allow update: if isAdmin() && resource != null;
