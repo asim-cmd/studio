@@ -14,7 +14,7 @@ import { categories, products } from "@/lib/data";
 import { PlaceHolderImages } from "@/lib/placeholder-images";
 
 export default function Home() {
-  const newArrivals = [...products].sort((a, b) => b.id - a.id).slice(0, 8);
+  const newArrivals = [...products].sort((a, b) => Number(b.id) - Number(a.id)).slice(0, 8);
   const bestSellers = [...products].sort((a, b) => (b.sold || 0) - (a.sold || 0)).slice(0, 8);
   const heroImage = PlaceHolderImages.find(p => p.id === 'hero');
 

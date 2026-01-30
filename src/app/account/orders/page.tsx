@@ -6,7 +6,7 @@ import { orders } from "@/lib/data";
 import Link from "next/link";
 
 export default function AccountOrdersPage() {
-    const userOrders = orders.filter(o => o.userId === 1); // Mock: get orders for user 1
+    const userOrders = orders.filter(o => o.userId === '1'); // Mock: get orders for user 1
 
     return (
         <Card>
