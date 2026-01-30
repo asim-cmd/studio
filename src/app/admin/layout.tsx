@@ -1,7 +1,7 @@
 "use client";
 
 import Link from "next/link";
-import { usePathname, useRouter } from "next/navigation";
+import { usePathname } from "next/navigation";
 import {
   SidebarProvider,
   Sidebar,
@@ -31,8 +31,8 @@ import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
 import { PlaceHolderImages } from "@/lib/placeholder-images";
 import { useAdmin } from "@/hooks/use-admin";
 import React from "react";
-import { useToast } from "@/hooks/use-toast";
 import { Alert, AlertDescription, AlertTitle } from "@/components/ui/alert";
+import { Button } from "@/components/ui/button";
 
 const adminNavItems = [
   { href: "/admin", label: "Dashboard", icon: LayoutDashboard },
@@ -56,20 +56,6 @@ export default function AdminLayout({
   const pathname = usePathname();
   const avatarImage = PlaceHolderImages.find(p => p.id === 'user-avatar-1');
   const { isAdmin, isLoading, user, adminRoleError } = useAdmin();
-  const router = useRouter();
-  const { toast } = useToast();
-
-  React.useEffect(() => {
-    // Only redirect if done loading, not an admin, and there wasn't a specific permission error
-    if (!isLoading && !isAdmin && !adminRoleError) {
-      toast({
-        variant: "destructive",
-        title: "Unauthorized",
-        description: "You do not have permission to access the admin panel.",
-      });
-      router.push("/");
-    }
-  }, [isAdmin, isLoading, adminRoleError, router, toast]);
 
   if (isLoading) {
     return <div className="flex h-screen items-center justify-center">Verifying admin permissions...</div>;
@@ -83,7 +69,7 @@ export default function AdminLayout({
               <AlertTitle>Permission Denied: Cannot Verify Admin Role</AlertTitle>
               <AlertDescription>
                 <div className="space-y-4">
-                    <p>The application could not verify your admin status because of a database permission error. This almost always means there is a mismatch between your currently logged-in user and the admin role document in your Firestore database.</p>
+                    <p>The application could not verify your admin status because of a database permission error. This almost always means your project's security rules are preventing the app from reading the `roles_admin` collection.</p>
                     
                     {user && (
                       <div>
@@ -92,16 +78,7 @@ export default function AdminLayout({
                         <p className="text-xs mt-1 text-muted-foreground">This is your unique identifier in Firebase Authentication.</p>
                       </div>
                     )}
-
-                    <div>
-                      <p className="font-medium">Please very carefully check the following in your Firebase project:</p>
-                      <ol className="list-decimal list-inside space-y-2 text-sm pl-4 mt-2">
-                          <li>You are logged into the application with the correct account.</li>
-                          <li>In your Firestore database, you have a collection named <strong className="font-semibold">exactly `roles_admin`</strong> (all lowercase).</li>
-                          <li>Inside the `roles_admin` collection, there must be a document whose ID <strong className="font-semibold">exactly matches your User UID</strong> shown above. The contents of this document do not matter, only its ID.</li>
-                      </ol>
-                    </div>
-                    <p className="pt-2">If you have confirmed all of the above and still see this error, there may be an issue with your project's security rules preventing you from reading your own role document.</p>
+                    <p>Please ensure your `firestore.rules` allow a logged-in user to `get` their own document from the `roles_admin` collection, like so: `allow get: if request.auth.uid == userId;`</p>
                 </div>
               </AlertDescription>
             </Alert>
@@ -110,8 +87,37 @@ export default function AdminLayout({
   }
 
   if (!isAdmin) {
-    // This state is briefly hit before the useEffect redirects.
-    return <div className="flex h-screen items-center justify-center">Redirecting...</div>;
+    return (
+        <div className="flex h-screen items-center justify-center p-4 bg-background">
+            <Alert variant="destructive" className="max-w-2xl">
+              <Terminal className="h-4 w-4" />
+              <AlertTitle>Unauthorized Access</AlertTitle>
+              <AlertDescription>
+                <div className="space-y-4">
+                    <p>Your account does not have administrator privileges. Access to this page is restricted.</p>
+                    
+                    {user && (
+                      <div>
+                        <p className="font-medium">Your currently logged-in User UID is:</p>
+                        <p className="font-mono bg-muted p-2 rounded-md text-sm break-all">{user.uid}</p>
+                        <p className="text-xs mt-1 text-muted-foreground">This is your unique identifier in Firebase Authentication.</p>
+                      </div>
+                    )}
+
+                    <div>
+                      <p className="font-medium">To grant yourself admin access, please very carefully check the following in your Firebase project:</p>
+                      <ol className="list-decimal list-inside space-y-2 text-sm pl-4 mt-2">
+                          <li>In your Firestore database, you have a collection named <strong className="font-semibold">exactly `roles_admin`</strong> (all lowercase).</li>
+                          <li>Inside the `roles_admin` collection, there must be a document whose ID <strong className="font-semibold">exactly matches your User UID</strong> shown above. The contents of this document do not matter, only its ID.</li>
+                      </ol>
+                    </div>
+                    <p className="pt-2">If you have confirmed all of the above and still see this error, please try logging out and logging back in.</p>
+                    <Button asChild variant="secondary" className="mt-4"><Link href="/">Go to Homepage</Link></Button>
+                </div>
+              </AlertDescription>
+            </Alert>
+        </div>
+     )
   }
 
   return (
