@@ -7,21 +7,33 @@
       "imageHint": "jewelry display"
     },
     {
-      "id": "contact-hero",
-      "description": "A stylish jewelry storefront",
-      "imageUrl": "https://images.unsplash.com/photo-1596421334414-0700c9905952?crop=entropy&cs=tinysrgb&fit=max&fm=jpg&ixid=M3w3NDE5ODJ8MHwxfHNlYXJjaHw0fHxqZXdlbHJ5JTIwc3RvcmV8ZW58MHx8fHwxNzcwMDgzNTQxfDA&ixlib=rb-4.1.0&q=80&w=1080",
+      "id": "about-story",
+      "description": "A jeweler's workshop with tools and materials.",
+      "imageUrl": "https://images.unsplash.com/photo-1556742053-99d3a5e3a5a7?q=80&w=1974&auto=format&fit=crop&ixlib=rb-4.0.3&ixid=M3wxMjA3fDB8MHxwaG90by1wYWdlfHx8fGVufDB8fHx8fA%3D%3D",
+      "imageHint": "jewelry workshop"
+    },
+    {
+      "id": "about-promise",
+      "description": "An artisan's hands carefully crafting a piece of jewelry.",
+      "imageUrl": "https://images.unsplash.com/photo-1582190289587-b9584232a517?q=80&w=1974&auto=format&fit=crop&ixlib=rb-4.0.3&ixid=M3wxMjA3fDB8MHxwaG90by1wYWdlfHx8fGVufDB8fHx8fA%3D%3D",
+      "imageHint": "artisan hands"
+    },
+    {
+      "id": "contact-image",
+      "description": "A stylish jewelry storefront.",
+      "imageUrl": "https://images.unsplash.com/photo-1596421334414-0700c9905952?q=80&w=1920&auto=format&fit=crop&ixlib=rb-4.0.3&ixid=M3wxMjA3fDB8MHxwaG90by1wYWdlfHx8fGVufDB8fHx8fA%3D%3D",
       "imageHint": "jewelry store"
     },
     {
-      "id": "faq-hero",
-      "description": "A person looking thoughtful",
-      "imageUrl": "https://images.unsplash.com/photo-1579389083395-4507e9d16bdd?crop=entropy&cs=tinysrgb&fit=max&fm=jpg&ixid=M3w3NDE5ODJ8MHwxfHNlYXJjaHw0fHxwZXJzb24lMjB0aGlua2luZ3xlbnwwfHx8fDE3NzAwODM1NDF8MA&ixlib=rb-4.1.0&q=80&w=1080",
+      "id": "faq-image",
+      "description": "A person looking thoughtful, surrounded by question marks.",
+      "imageUrl": "https://images.unsplash.com/photo-1579389083395-4507e9d16bdd?q=80&w=1974&auto=format&fit=crop&ixlib=rb-4.0.3&ixid=M3wxMjA3fDB8MHxwaG90by1wYWdlfHx8fGVufDB8fHx8fA%3D%3D",
       "imageHint": "person thinking"
     },
     {
-      "id": "shipping-hero",
-      "description": "Well-packaged boxes ready for shipping",
-      "imageUrl": "https://images.unsplash.com/photo-1592496431122-2349e0fbc666?crop=entropy&cs=tinysrgb&fit=max&fm=jpg&ixid=M3w3NDE5ODJ8MHwxfHNlYXJjaHw1fHxwYWNrYWdpbmd8ZW58MHx8fHwxNzcwMDgzNTQxfDA&ixlib=rb-4.1.0&q=80&w=1080",
+      "id": "shipping-image",
+      "description": "Well-packaged boxes with elegant branding, ready for shipping.",
+      "imageUrl": "https://images.unsplash.com/photo-1592496431122-2349e0fbc666?q=80&w=2112&auto=format&fit=crop&ixlib=rb-4.0.3&ixid=M3wxMjA3fDB8MHxwaG90by1wYWdlfHx8fGVufDB8fHx8fA%3D%3D",
       "imageHint": "packaging boxes"
     },
     {

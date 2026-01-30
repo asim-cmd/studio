@@ -1,12 +1,9 @@
 "use client";
 
-import { useMemo } from "react";
 import { PageHeader } from "@/components/page-header";
 import { Accordion, AccordionContent, AccordionItem, AccordionTrigger } from "@/components/ui/accordion";
 import Image from "next/image";
-import { useCollection, useFirestore, useMemoFirebase } from "@/firebase";
-import { collection, query, where } from "firebase/firestore";
-import type { ContentBlock } from "@/lib/types";
+import { PlaceHolderImages } from "@/lib/placeholder-images";
 import { Skeleton } from "@/components/ui/skeleton";
 
 
@@ -34,28 +31,20 @@ const faqs = [
 ];
 
 function FaqPageContent() {
-    const firestore = useFirestore();
-
-    const imageQuery = useMemoFirebase(() => {
-        if (!firestore) return null;
-        return query(collection(firestore, 'content_blocks'), where('blockId', '==', 'faq-image'));
-    }, [firestore]);
-
-    const { data: imageBlocks, isLoading } = useCollection<ContentBlock>(imageQuery);
-    const faqImage = useMemo(() => imageBlocks?.[0], [imageBlocks]);
+    const faqImage = PlaceHolderImages.find(p => p.id === 'faq-image');
 
     return (
         <div className="container mx-auto px-4 py-12">
             <div className="grid md:grid-cols-2 gap-12 items-start">
                 <div className="space-y-6">
                     <div className="aspect-square w-full relative rounded-lg overflow-hidden border">
-                        {isLoading || !faqImage?.imageUrl ? <Skeleton className="w-full h-full" /> : (
+                        {!faqImage?.imageUrl ? <Skeleton className="w-full h-full" /> : (
                             <Image
                                 src={faqImage.imageUrl}
-                                alt={faqImage.altText || "Person thinking"}
+                                alt={"Person thinking"}
                                 fill
                                 className="object-cover"
-                                data-ai-hint="person thinking question"
+                                data-ai-hint={faqImage.imageHint}
                             />
                         )}
                     </div>
