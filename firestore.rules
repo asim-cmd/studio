@@ -202,7 +202,7 @@ service cloud.firestore {
      * @principle Secures the role management system itself, ensuring only admins can manage roles, but allows individuals to check their own status.
      */
     match /roles_admin/{userId} {
-      allow get: if isOwner(userId);
+      allow get: if request.auth != null && request.auth.uid == userId;
       allow list: if isAdmin();
       allow create: if isAdmin();
       allow update: if isAdmin() && resource != null;
