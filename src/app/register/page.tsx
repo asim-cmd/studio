@@ -92,7 +92,7 @@ export default function RegisterPage() {
             <CardDescription>
               Enter your information to create an account.
             </CardDescription>
-          </Header>
+          </CardHeader>
           <CardContent className="grid gap-4">
             <div className="grid gap-2">
               <Label htmlFor="name">Name</Label>
