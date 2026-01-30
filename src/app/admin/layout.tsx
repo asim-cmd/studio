@@ -30,6 +30,7 @@ import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
 import { PlaceHolderImages } from "@/lib/placeholder-images";
 import { useAdmin } from "@/hooks/use-admin";
 import React from "react";
+import { useToast } from "@/hooks/use-toast";
 
 const adminNavItems = [
   { href: "/admin", label: "Dashboard", icon: LayoutDashboard },
@@ -54,19 +55,21 @@ export default function AdminLayout({
   const avatarImage = PlaceHolderImages.find(p => p.id === 'user-avatar-1');
   const { isAdmin, isLoading, user } = useAdmin();
   const router = useRouter();
+  const { toast } = useToast();
 
   React.useEffect(() => {
     if (!isLoading && !isAdmin) {
-      router.push("/login");
+      toast({
+        variant: "destructive",
+        title: "Unauthorized",
+        description: "You do not have permission to access the admin panel.",
+      });
+      router.push("/");
     }
-  }, [isAdmin, isLoading, router]);
+  }, [isAdmin, isLoading, router, toast]);
 
-  if (isLoading) {
+  if (isLoading || !isAdmin) {
     return <div className="flex h-screen items-center justify-center">Loading...</div>;
-  }
-  
-  if (!isAdmin) {
-    return null;
   }
 
   return (
