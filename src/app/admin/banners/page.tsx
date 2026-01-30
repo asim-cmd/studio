@@ -1,17 +1,14 @@
 "use client";
 
-import React, { useState } from "react";
-import { collection, doc, addDoc, setDoc, deleteDoc } from "firebase/firestore";
+import React, { useState, useMemo } from "react";
+import { collection, doc, addDoc, setDoc } from "firebase/firestore";
 import { ref, uploadBytes, getDownloadURL } from "firebase/storage";
 import { useFirestore, useCollection, useMemoFirebase, useStorage } from "@/firebase";
 import { Button } from "@/components/ui/button";
-import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
-import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
-import { Dialog, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle, DialogTrigger } from "@/components/ui/dialog";
+import { Card, CardContent, CardHeader, CardTitle, CardDescription } from "@/components/ui/card";
+import { Dialog, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle } from "@/components/ui/dialog";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
-import { MoreHorizontal, PlusCircle } from "lucide-react";
-import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuLabel, DropdownMenuTrigger } from "@/components/ui/dropdown-menu";
 import type { ContentBlock } from "@/lib/types";
 import { useToast } from "@/hooks/use-toast";
 import Image from "next/image";
@@ -19,8 +16,8 @@ import { Skeleton } from "@/components/ui/skeleton";
 import { ImageUpload } from "@/components/admin/image-upload";
 import { Textarea } from "@/components/ui/textarea";
 
-function ContentBlockForm({ contentBlock, onSave, onCancel, isSaving }: { contentBlock?: ContentBlock, onSave: (data: Omit<ContentBlock, 'id'>, imageFile: File | null) => void, onCancel: () => void, isSaving: boolean }) {
-  const [blockId, setBlockId] = useState(contentBlock?.blockId || "");
+// Form component for editing a content block
+function ContentBlockForm({ contentBlock, onSave, onCancel, isSaving }: { contentBlock: Partial<ContentBlock>, onSave: (data: Omit<ContentBlock, 'id'>, imageFile: File | null) => void, onCancel: () => void, isSaving: boolean }) {
   const [title, setTitle] = useState(contentBlock?.title || "");
   const [subtitle, setSubtitle] = useState(contentBlock?.subtitle || "");
   const [bodyText, setBodyText] = useState(contentBlock?.bodyText || "");
@@ -30,22 +27,30 @@ function ContentBlockForm({ contentBlock, onSave, onCancel, isSaving }: { conten
 
   const handleSubmit = (e: React.FormEvent) => {
     e.preventDefault();
-    onSave({ blockId, title, subtitle, bodyText, altText, linkUrl, imageUrl: contentBlock?.imageUrl }, imageFile);
+    onSave({ 
+      blockId: contentBlock.blockId!, 
+      title, 
+      subtitle, 
+      bodyText, 
+      altText, 
+      linkUrl, 
+      imageUrl: contentBlock?.imageUrl 
+    }, imageFile);
   };
   
   return (
     <form onSubmit={handleSubmit} className="max-h-[80vh] overflow-y-auto p-1">
       <DialogHeader>
-        <DialogTitle>{contentBlock ? "Edit Content Block" : "Add New Content Block"}</DialogTitle>
+        <DialogTitle>Edit Content Area</DialogTitle>
         <DialogDescription>
-          Manage reusable content for your website. The Block ID is used by the code to place this content.
+          Update the content for this section of your website. Changes will be live immediately after saving.
         </DialogDescription>
       </DialogHeader>
       <div className="grid gap-4 py-4">
         <div className="space-y-2">
-          <Label htmlFor="blockId">Block ID (Required)</Label>
-          <Input id="blockId" value={blockId} onChange={(e) => setBlockId(e.target.value)} placeholder="e.g., homepage-hero" required/>
-           <p className="text-xs text-muted-foreground">A unique ID for this content (e.g., `about-story`). Do not change this unless you update the website code.</p>
+          <Label htmlFor="blockId">Block ID (Reference)</Label>
+          <Input id="blockId" value={contentBlock.blockId} disabled />
+           <p className="text-xs text-muted-foreground">This ID is used by the code to place content. It cannot be changed.</p>
         </div>
         <div className="space-y-2">
           <Label htmlFor="title">Title</Label>
@@ -62,14 +67,14 @@ function ContentBlockForm({ contentBlock, onSave, onCancel, isSaving }: { conten
         <ImageUpload 
           onFileSelect={setImageFile}
           initialImageUrl={contentBlock?.imageUrl}
-          label="Image (Optional)"
+          label="Image"
         />
         <div className="space-y-2">
           <Label htmlFor="altText">Image Alt Text</Label>
           <Input id="altText" value={altText} onChange={(e) => setAltText(e.target.value)} placeholder="Descriptive text for the image"/>
         </div>
         <div className="space-y-2">
-          <Label htmlFor="linkUrl">Link URL (Optional)</Label>
+          <Label htmlFor="linkUrl">Link URL (for buttons/links)</Label>
           <Input id="linkUrl" value={linkUrl} onChange={(e) => setLinkUrl(e.target.value)} placeholder="/shop/new-arrivals"/>
         </div>
       </div>
@@ -81,6 +86,15 @@ function ContentBlockForm({ contentBlock, onSave, onCancel, isSaving }: { conten
   );
 }
 
+// Define the content areas that are editable on the site
+const editableContentAreas = [
+  { id: 'homepage-hero', name: 'Homepage Hero', description: 'The main banner at the top of the homepage.' },
+  { id: 'about-story', name: 'About Page - Story', description: 'The first content section on the About Us page.' },
+  { id: 'about-promise', name: 'About Page - Promise', description: 'The second content section on the About Us page.' },
+  { id: 'contact-image', name: 'Contact Page Image', description: 'The image displayed on the contact page.' },
+  { id: 'faq-image', name: 'FAQ Page Image', description: 'The image displayed on the FAQ page.' },
+  { id: 'shipping-image', name: 'Shipping & Returns Page Image', description: 'The image displayed on the shipping page.' },
+];
 
 export default function AdminContentBlocksPage() {
   const firestore = useFirestore();
@@ -88,7 +102,7 @@ export default function AdminContentBlocksPage() {
   const { toast } = useToast();
   const [isDialogOpen, setIsDialogOpen] = useState(false);
   const [isSaving, setIsSaving] = useState(false);
-  const [editingBlock, setEditingBlock] = useState<ContentBlock | undefined>(undefined);
+  const [editingBlock, setEditingBlock] = useState<Partial<ContentBlock> | undefined>(undefined);
 
   const blocksQuery = useMemoFirebase(() => {
     if (!firestore) return null;
@@ -97,8 +111,13 @@ export default function AdminContentBlocksPage() {
 
   const { data: contentBlocks, isLoading } = useCollection<ContentBlock>(blocksQuery);
 
+  const blocksMap = useMemo(() => {
+    if (!contentBlocks) return new Map<string, ContentBlock>();
+    return new Map(contentBlocks.map(block => [block.blockId, block]));
+  }, [contentBlocks]);
+
   const handleSave = async (data: Omit<ContentBlock, 'id'>, imageFile: File | null) => {
-    if (!firestore || !storage) return;
+    if (!firestore || !storage || !editingBlock?.blockId) return;
     
     setIsSaving(true);
     try {
@@ -113,16 +132,16 @@ export default function AdminContentBlocksPage() {
       
       const blockData = { ...data, imageUrl };
 
-      if (editingBlock) {
-        // Update
+      if (editingBlock.id) {
+        // Update existing document
         const docRef = doc(firestore, "content_blocks", editingBlock.id);
         await setDoc(docRef, blockData, { merge: true });
-        toast({ title: "Content Block updated" });
+        toast({ title: "Content Area Updated" });
       } else {
-        // Create
+        // Create new document because it didn't exist
         const collectionRef = collection(firestore, "content_blocks");
         await addDoc(collectionRef, blockData);
-        toast({ title: "Content Block created" });
+        toast({ title: "Content Area Created" });
       }
       closeDialog();
     } catch (error) {
@@ -132,26 +151,10 @@ export default function AdminContentBlocksPage() {
       setIsSaving(false);
     }
   };
-  
-  const handleDelete = async (blockId: string) => {
-    if (!firestore) return;
-    if (confirm("Are you sure you want to delete this content block?")) {
-      try {
-        const docRef = doc(firestore, 'content_blocks', blockId);
-        await deleteDoc(docRef);
-        toast({
-          title: "Content Block Deleted",
-          description: "The content block has been successfully deleted.",
-        });
-      } catch (error) {
-        console.error("Failed to delete block:", error);
-        toast({ variant: "destructive", title: "An error occurred", description: "Could not delete the content block."})
-      }
-    }
-  };
 
-  const openDialog = (block?: ContentBlock) => {
-    setEditingBlock(block);
+  const openDialog = (area: { id: string }) => {
+    const existingBlock = blocksMap.get(area.id);
+    setEditingBlock(existingBlock || { blockId: area.id });
     setIsDialogOpen(true);
   };
 
@@ -161,94 +164,62 @@ export default function AdminContentBlocksPage() {
   };
 
   return (
-    <div className="flex-1 space-y-4 p-8 pt-6">
+    <div className="flex-1 space-y-4 p-8 pt-6 animate-in fade-in-0 duration-700">
       <div className="flex items-center justify-between">
         <div>
-          <h2 className="text-3xl font-bold tracking-tight font-headline">Page Content Management</h2>
-          <p className="text-muted-foreground">Update content (text and images) across your website's main pages.</p>
+          <h2 className="text-3xl font-bold tracking-tight font-headline">Page Content</h2>
+          <p className="text-muted-foreground">Update content (text and images) for specific sections of your website.</p>
         </div>
+      </div>
+
+      <div className="grid gap-6 md:grid-cols-2 lg:grid-cols-3">
+        {isLoading && Array.from({length: 6}).map((_, i) => (
+            <Card key={i}><CardHeader><Skeleton className="h-6 w-3/4" /></CardHeader><CardContent><Skeleton className="h-24 w-full" /></CardContent></Card>
+        ))}
+        {!isLoading && editableContentAreas.map((area) => {
+          const block = blocksMap.get(area.id);
+          return (
+            <Card key={area.id}>
+              <CardHeader>
+                <CardTitle className="text-lg">{area.name}</CardTitle>
+                <CardDescription>{area.description}</CardDescription>
+              </CardHeader>
+              <CardContent className="space-y-4">
+                <div className="flex items-start gap-4">
+                    {block?.imageUrl ? (
+                        <Image
+                            src={block.imageUrl}
+                            alt={block.altText || area.name}
+                            width={80}
+                            height={80}
+                            className="rounded-md object-cover aspect-square border"
+                        />
+                    ) : (
+                        <div className="w-20 h-20 bg-muted rounded-md border flex items-center justify-center">
+                            <span className="text-xs text-muted-foreground text-center">No Image</span>
+                        </div>
+                    )}
+                    <div className="space-y-1 text-sm">
+                        <p className="font-semibold">{block?.title || <span className="text-muted-foreground italic">No title set</span>}</p>
+                        <p className="text-muted-foreground line-clamp-2">{block?.subtitle || <span className="italic">No subtitle</span>}</p>
+                    </div>
+                </div>
+                <Button className="w-full" variant="outline" onClick={() => openDialog(area)}>
+                  Edit Content
+                </Button>
+              </CardContent>
+            </Card>
+          );
+        })}
+      </div>
+
+      {editingBlock && (
         <Dialog open={isDialogOpen} onOpenChange={setIsDialogOpen}>
-          <DialogTrigger asChild>
-            <Button onClick={() => openDialog()}>
-              <PlusCircle className="mr-2 h-4 w-4" /> Add Content Block
-            </Button>
-          </DialogTrigger>
           <DialogContent className="max-w-3xl">
             <ContentBlockForm contentBlock={editingBlock} onSave={handleSave} onCancel={closeDialog} isSaving={isSaving} />
           </DialogContent>
         </Dialog>
-      </div>
-
-      <Card>
-        <CardHeader>
-            <CardTitle>Content Blocks</CardTitle>
-        </CardHeader>
-        <CardContent>
-          <Table>
-            <TableHeader>
-              <TableRow>
-                <TableHead>Block ID</TableHead>
-                <TableHead>Title</TableHead>
-                <TableHead>Image Preview</TableHead>
-                <TableHead>
-                  <span className="sr-only">Actions</span>
-                </TableHead>
-              </TableRow>
-            </TableHeader>
-            <TableBody>
-              {isLoading && Array.from({length: 3}).map((_, i) => (
-                <TableRow key={i}>
-                    <TableCell><Skeleton className="h-4 w-32"/></TableCell>
-                    <TableCell><Skeleton className="h-4 w-48"/></TableCell>
-                    <TableCell><Skeleton className="w-24 h-12 rounded-md"/></TableCell>
-                    <TableCell><Skeleton className="h-8 w-8"/></TableCell>
-                </TableRow>
-              ))}
-              {!isLoading && contentBlocks?.map((block) => (
-                <TableRow key={block.id}>
-                   <TableCell className="font-mono text-xs">{block.blockId}</TableCell>
-                  <TableCell className="font-medium">{block.title}</TableCell>
-                  <TableCell>
-                    {block.imageUrl ? (
-                        <Image
-                            src={block.imageUrl}
-                            alt={block.altText || ''}
-                            width={100}
-                            height={56}
-                            className="rounded-md object-cover aspect-video"
-                        />
-                    ) : (
-                        <div className="text-xs text-muted-foreground">No Image</div>
-                    )}
-                  </TableCell>
-                  <TableCell className="text-right">
-                    <DropdownMenu>
-                      <DropdownMenuTrigger asChild>
-                        <Button aria-haspopup="true" size="icon" variant="ghost">
-                          <MoreHorizontal className="h-4 w-4" />
-                          <span className="sr-only">Toggle menu</span>
-                        </Button>
-                      </DropdownMenuTrigger>
-                      <DropdownMenuContent align="end">
-                        <DropdownMenuLabel>Actions</DropdownMenuLabel>
-                        <DropdownMenuItem onClick={() => openDialog(block)}>Edit</DropdownMenuItem>
-                        <DropdownMenuItem onClick={() => handleDelete(block.id)}>Delete</DropdownMenuItem>
-                      </DropdownMenuContent>
-                    </DropdownMenu>
-                  </TableCell>
-                </TableRow>
-              ))}
-               {!isLoading && !contentBlocks?.length && (
-                    <TableRow>
-                        <TableCell colSpan={4} className="h-24 text-center">
-                        No content blocks found. Start by adding one.
-                        </TableCell>
-                    </TableRow>
-                )}
-            </TableBody>
-          </Table>
-        </CardContent>
-      </Card>
+      )}
     </div>
   );
 }
