@@ -16,7 +16,6 @@ import {
 } from "@/components/ui/sidebar";
 import { LogoIcon } from "@/components/icons";
 import {
-  BarChart,
   Gem,
   LayoutDashboard,
   Package,
@@ -40,7 +39,6 @@ const adminNavItems = [
   { href: "/admin/categories", label: "Categories", icon: FolderKanban },
   { href: "/admin/orders", label: "Orders", icon: Package },
   { href: "/admin/customers", label: "Customers", icon: Users },
-  { href: "/admin/reports", label: "Reports", icon: BarChart },
 ];
 
 const settingsNavItems = [
