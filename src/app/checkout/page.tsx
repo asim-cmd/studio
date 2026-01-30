@@ -166,8 +166,3 @@ export default function CheckoutPage() {
                             </Button>
                         </div>
                     </div>
-                </form>
-            </div>
-        </>
-    );
-}

@@ -154,7 +154,3 @@ export default function AdminProductsPage() {
             </TableBody>
           </Table>
         </CardContent>
-      </Card>
-    </div>
-  );
-}

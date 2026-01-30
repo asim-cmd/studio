@@ -183,10 +183,4 @@ export default function AdminOrdersPage() {
             </Card>
             <UpdateStatusDialog 
                 isOpen={isStatusDialogOpen} 
-                onOpenChange={setIsStatusDialogOpen}
-                order={selectedOrder}
-                onUpdate={handleUpdateStatus}
-            />
-        </div>
-    );
-}
+                onOpen

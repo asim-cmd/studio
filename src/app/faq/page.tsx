@@ -72,8 +72,4 @@ function FaqPageContent() {
 export default function FAQPage() {
   return (
     <>
-      <PageHeader title="Frequently Asked Questions" breadcrumbs={[{ label: "FAQ", href: "/faq" }]} />
-      <FaqPageContent />
-    </>
-  );
-}
+      <PageHeader title="Frequently Asked Questions" breadcrumbs={[{ label: "

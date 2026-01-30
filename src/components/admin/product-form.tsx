@@ -236,5 +236,3 @@ export function ProductForm({ product, onSubmit, isSubmitting }: ProductFormProp
         </Button>
       </form>
     </Form>
-  );
-}

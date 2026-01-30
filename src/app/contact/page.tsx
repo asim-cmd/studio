@@ -86,8 +86,4 @@ function ContactPageContent() {
 export default function ContactPage() {
   return (
     <>
-      <PageHeader title="Contact Us" breadcrumbs={[{ label: "Contact", href: "/contact" }]} />
-      <ContactPageContent />
-    </>
-  );
-}
+      <PageHeader title="Contact Us" breadcrumbs={[{ label: "Contact", href: "/contact

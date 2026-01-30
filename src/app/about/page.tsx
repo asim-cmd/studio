@@ -64,7 +64,4 @@ export default function AboutPage() {
     return (
         <>
             <PageHeader title="Our Story" breadcrumbs={[{ label: "About Us", href: "/about" }]} />
-            <AboutPageContent />
-        </>
-    );
-}
+            <AboutPageContent

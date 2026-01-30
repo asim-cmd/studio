@@ -213,6 +213,4 @@ service cloud.firestore {
       allow create: if isAdmin();
       allow update: if isAdmin() && resource != null;
       allow delete: if isAdmin() && resource != null;
-    }
-  }
-}
+    

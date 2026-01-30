@@ -115,4 +115,3 @@ export default function EditProductPage({ params }: { params: { productId: strin
       </Card>
     </div>
   );
-}

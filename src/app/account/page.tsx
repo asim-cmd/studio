@@ -46,6 +46,4 @@ export default function AccountDashboardPage() {
                     </CardContent>
                 </Card>
             </div>
-        </div>
-    );
-}
+        

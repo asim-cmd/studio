@@ -23,7 +23,4 @@ export default function AccountWishlistPage() {
                         <p className="text-muted-foreground">Your wishlist is empty.</p>
                     </div>
                 )}
-            </CardContent>
-        </Card>
-    );
-}
+            </CardContent

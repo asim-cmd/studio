@@ -79,9 +79,3 @@ export default function LoginPage() {
                 Sign up
               </Link>
             </div>
-          </CardFooter>
-        </form>
-      </Card>
-    </div>
-  );
-}

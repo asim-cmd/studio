@@ -186,10 +186,4 @@ export default function AdminSettingsPage() {
                         { id: 'subtitle', label: 'Account Title', placeholder: 'e.g., Aurum Online' },
                         { id: 'bodyText', label: 'Account Number / IBAN', placeholder: 'Enter your account number or IBAN' },
                     ]}
-                    contentBlocks={blocksMap}
-                    isLoading={isLoading}
-                />
-            </div>
-        </div>
-    );
-}
+                    contentBlocks={blocks

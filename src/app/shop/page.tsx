@@ -50,8 +50,4 @@ export default function ShopPage() {
             </Suspense>
           </aside>
           <ProductGrid />
-        </div>
-      </div>
-    </div>
-  );
-}
+        

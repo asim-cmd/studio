@@ -102,9 +102,3 @@ export default function RegisterPage() {
                 Sign in
               </Link>
             </div>
-          </CardFooter>
-        </form>
-      </Card>
-    </div>
-  );
-}

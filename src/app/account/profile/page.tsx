@@ -49,9 +49,3 @@ export default function AccountProfilePage() {
                             <Input id="confirm-password" type="password" />
                         </div>
                     </div>
-                    <Button>Update Password</Button>
-                </CardContent>
-            </Card>
-        </div>
-    );
-}

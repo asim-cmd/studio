@@ -219,8 +219,4 @@ export default function AdminContentBlocksPage() {
           <DialogContent className="max-w-3xl">
             <ContentBlockForm contentBlock={editingBlock} onSave={handleSave} onCancel={closeDialog} isSaving={isSaving} />
           </DialogContent>
-        </Dialog>
-      )}
-    </div>
-  );
-}
+        </Dialog

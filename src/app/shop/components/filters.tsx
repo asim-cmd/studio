@@ -52,6 +52,3 @@ export function Filters() {
                     </AccordionContent>
                 </AccordionItem>
             </Accordion>
-        </div>
-    )
-}

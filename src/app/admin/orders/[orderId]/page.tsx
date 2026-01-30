@@ -209,10 +209,3 @@ export default function AdminOrderDetailPage() {
                             </SelectContent>
                         </Select>
                     </div>
-                </CardContent>
-            </Card>
-        </div>
-      </div>
-    </div>
-  );
-}
